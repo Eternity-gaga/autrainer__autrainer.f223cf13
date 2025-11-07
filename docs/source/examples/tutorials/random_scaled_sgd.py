@@ -38,7 +38,6 @@ class RandomScaledSGD(torch.optim.Optimizer):
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         self.zero_grad()
         output = model(data)
-        loss = criterion(probabilities_fn(output), target)
         loss.mean().backward()
         if torch.rand(1, generator=self.g).item() < self.p:
             self.param_groups[0]["lr"] *= self.scaling_factor
