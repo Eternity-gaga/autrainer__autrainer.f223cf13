@@ -8,7 +8,7 @@ import autrainer
 from .abstract_augmentation import AbstractAugmentation
 
 
-class Choice(AbstractAugmentation, audobject.Object):
+class Choice(AbstractAugmentation, ):
     def __init__(
         self,
         choices: List[Dict],
