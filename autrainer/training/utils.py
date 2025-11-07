@@ -43,14 +43,7 @@ def disaggregated_evaluation(
     results = {m.name: {} for m in metrics}
     for metric in metrics:
         if isinstance(target_column, list):
-            # this handles the case of multi-label classification and
-            # multi-target regression
-            # loops over all targets and computes the metric for them
-            for idx, col in enumerate(target_column):
-                results[metric.name][col] = metric.unitary(
-                    targets[:, idx],
-                    predictions[:, idx],
-                )
+            pass
         results[metric.name]["all"] = metric(targets, predictions)
         for s in stratify:
             if isinstance(target_column, list):
