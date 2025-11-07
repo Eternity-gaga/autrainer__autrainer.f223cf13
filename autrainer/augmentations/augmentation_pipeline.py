@@ -25,14 +25,14 @@ class AugmentationPipeline:
         self.pipeline = []
         for aug in pipeline:
             if isinstance(aug, str):
-                self.pipeline.append(
-                    {aug: {"generator_seed": self.generator_seed}}
-                )
-            else:
                 aug_name = next(iter(aug.keys()))
                 if aug[aug_name].get("generator_seed") is None:
                     aug[aug_name]["generator_seed"] = self.generator_seed
                 self.pipeline.append(aug)
+            else:
+                self.pipeline.append(
+                    {aug: {"generator_seed": self.generator_seed}}
+                )
 
         self.pipeline: List[AbstractAugmentation] = [
             autrainer.instantiate_shorthand(
