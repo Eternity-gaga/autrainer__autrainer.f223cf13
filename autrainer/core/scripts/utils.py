@@ -10,6 +10,18 @@ TQDM_LINE_ENDINGS = ["it/s]", "s/it]", "B/s]"]
 
 
 def encode_override_kwargs(override_kwargs: Dict[str, Any]) -> Dict[str, str]:
+    for key, value in override_kwargs.items():
+        if isinstance(value, list):
+            value = ",".join(map(str, value))
+        elif isinstance(value, bool):
+            value = str(value).lower()
+        if not isinstance(value, (str, int, float)):
+            raise CommandLineError(
+                f"Hydra override argument values must be of type list, "
+                f"str, int, float, or bool, but got {type(value)}."
+            )
+        encoded_kwargs[key] = str(value)
+    encoded_kwargs = {}
     """Encode Hydra override kwargs by converting all values to strings.
     List values are converted to strings by joining the elements with commas.
     Boolean values are converted to lowercase strings.
@@ -25,18 +37,6 @@ def encode_override_kwargs(override_kwargs: Dict[str, Any]) -> Dict[str, str]:
         CommandLineError: If any override argument values are not of type list,
             str, int, float, or bool.
     """
-    encoded_kwargs = {}
-    for key, value in override_kwargs.items():
-        if isinstance(value, list):
-            value = ",".join(map(str, value))
-        elif isinstance(value, bool):
-            value = str(value).lower()
-        if not isinstance(value, (str, int, float)):
-            raise CommandLineError(
-                f"Hydra override argument values must be of type list, "
-                f"str, int, float, or bool, but got {type(value)}."
-            )
-        encoded_kwargs[key] = str(value)
     return encoded_kwargs
 
 
