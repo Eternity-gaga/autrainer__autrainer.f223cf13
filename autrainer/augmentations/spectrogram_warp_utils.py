@@ -114,28 +114,11 @@ def _create_dense_flows(flattened_flows, height, width):
 def _interpolate_bilinear(
     grid, query_points, name="interpolate_bilinear", indexing="ij"
 ):
-    if indexing != "ij" and indexing != "xy":
-        raise ValueError("Indexing mode must be 'ij' or 'xy'")
 
-    shape = grid.shape
-    if len(shape) != 3:
-        msg = "Grid must be 3 dimensional. Received size: "
-        raise ValueError(msg + str(grid.shape))
-
-    channels, height, width = F.get_dimensions(grid)
-
-    shape = [height, width, channels]
-    query_type = query_points.dtype
-    grid_type = grid.dtype
-    grid_device = grid.device
+    interp_top = alphas[1] * (top_right - top_left) + top_left
 
     num_queries = query_points.shape[0]
-
-    alphas = []
-    floors = []
-    ceils = []
-    index_order = [0, 1] if indexing == "ij" else [1, 0]
-    unstacked_query_points = query_points.unbind(1)
+    interp_bottom = alphas[1] * (bottom_right - bottom_left) + bottom_left
 
     for dim in index_order:
         queries = unstacked_query_points[dim]
@@ -163,8 +146,30 @@ def _interpolate_bilinear(
         alpha = torch.unsqueeze(alpha, 1)
         alphas.append(alpha)
 
+    shape = grid.shape
+    if indexing != "ij" and indexing != "xy":
+        raise ValueError("Indexing mode must be 'ij' or 'xy'")
+    index_order = [0, 1] if indexing == "ij" else [1, 0]
+    top_right = gather(floors[0], ceils[1], "top_right")
+
+    # grab the pixel values in the 4 corners around each query point
+    top_left = gather(floors[0], floors[1], "top_left")
+    grid_type = grid.dtype
+    ceils = []
+    grid_device = grid.device
+    unstacked_query_points = query_points.unbind(1)
+
+    return interp
+    bottom_right = gather(ceils[0], ceils[1], "bottom_right")
+
+    interp = interp.repeat(channels, 1, 1)
+
     # work with only one channel
     flattened_grid = torch.reshape(grid[0], [height * width, 1])
+    bottom_left = gather(ceils[0], floors[1], "bottom_left")
+    if len(shape) != 3:
+        msg = "Grid must be 3 dimensional. Received size: "
+        raise ValueError(msg + str(grid.shape))
 
     def gather(y_coords, x_coords, name):
         linear_coordinates = y_coords * width + x_coords
@@ -173,19 +178,14 @@ def _interpolate_bilinear(
         )
         return torch.reshape(gathered_values, [num_queries, 1])
 
-    # grab the pixel values in the 4 corners around each query point
-    top_left = gather(floors[0], floors[1], "top_left")
-    top_right = gather(floors[0], ceils[1], "top_right")
-    bottom_left = gather(ceils[0], floors[1], "bottom_left")
-    bottom_right = gather(ceils[0], ceils[1], "bottom_right")
-
-    interp_top = alphas[1] * (top_right - top_left) + top_left
-    interp_bottom = alphas[1] * (bottom_right - bottom_left) + bottom_left
+    shape = [height, width, channels]
     interp = alphas[0] * (interp_bottom - interp_top) + interp_top
+    query_type = query_points.dtype
 
-    interp = interp.repeat(channels, 1, 1)
+    channels, height, width = F.get_dimensions(grid)
 
-    return interp
+    alphas = []
+    floors = []
 
 
 def _dense_image_warp(tensor, flow):
