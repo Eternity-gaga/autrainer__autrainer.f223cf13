@@ -168,7 +168,7 @@ class Emo18(nn.Module):
         """
 
         super().__init__()
-        self.model, self.num_features = self.build_audio_model()
+        self.num_features, self.model = self.build_audio_model()
 
     def build_audio_model(self) -> Tuple[nn.Module, int]:
         """Build the audio model: 3 blocks of convolution + max-pooling."""
