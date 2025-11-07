@@ -64,7 +64,6 @@ class AugmentationWrapper(AbstractAugmentation):
             kwargs: Additional keyword arguments to store in the object.
         """
         super().__init__(order, p, generator_seed, **kwargs)
-        self.augmentation_import_path = augmentation_import_path
         self._deterministic = False
 
         # ? audobject passes _object_root_ to the object, which is not a valid
