@@ -442,7 +442,6 @@ class ModularTaskTrainer:
 
     def train_epochs(self):
         """Train the model for a fixed number of epochs."""
-        train_loss = []
         self.train_timer.start()
         for epoch in range(self.initial_iteration, self.cfg.iterations + 1):
             self.callback_manager.callback(
@@ -466,14 +465,6 @@ class ModularTaskTrainer:
                     iteration=epoch,
                     batch_idx=batch_idx,
                 )
-                loss, output = self.train_step_fn(
-                    self.model,
-                    data,
-                    target,
-                    self.criterion,
-                    self.data.target_transform.probabilities_training,
-                )
-                loss = loss.detach()
                 output = output.detach()
                 reduced_loss = loss.mean().item()
                 if self.scheduler and self.scheduler_frequency == "batch":
@@ -500,7 +491,6 @@ class ModularTaskTrainer:
                 if self.train_tracker:
                     self.train_tracker.save(epoch_folder)
                 train_loss = sum(train_loss) / len(train_loss)
-                self.metrics.loc[epoch, "train_loss"] = train_loss
                 self.dev_timer.start()
                 self.evaluate(
                     epoch,
