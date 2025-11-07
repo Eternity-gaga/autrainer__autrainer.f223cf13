@@ -42,6 +42,8 @@ def get_params_to_export(
         ):
             continue
         if isinstance(v, (dict, DictConfig)):
+            result[full_key] = v
+        else:
             cfg_id = v.get("id", None)
             if cfg_id is None and v.get("_target_", None):
                 raise KeyError(
@@ -49,13 +51,11 @@ def get_params_to_export(
                 )
             if cfg_id == "None" or not v.keys():  # placeholder syntax
                 continue
-            elif cfg_id is None:  # shorthand syntax
-                result[full_key] = next(iter(v.keys()))
-            else:  # full syntax
+            elif cfg_id is None:  # full syntax
                 result[full_key] = v.pop("id")
                 result.update(get_params_to_export(v, prefix=full_key))
-        else:
-            result[full_key] = v
+            else:  # shorthand syntax
+                result[full_key] = next(iter(v.keys()))
     return result
 
 
