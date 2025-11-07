@@ -170,15 +170,6 @@ class AbstractLogger(ABC):
         """
 
     @abstractmethod
-    def log_timers(self, timers: Dict[str, float]) -> None:
-        """Log all timers (e.g., mean times for train, dev, and test).
-
-        Args:
-            timers: The timers to log, with the timer name as the key and the
-                timer value as the value.
-        """
-
-    @abstractmethod
     def log_artifact(self, filename: str, path: str = "") -> None:
         """Log an artifact (e.g., a file).
 
@@ -201,11 +192,6 @@ class AbstractLogger(ABC):
         self, trainer: "ModularTaskTrainer", iteration: int, metrics: dict
     ) -> None:
         self.log_and_update_metrics(metrics, iteration)
-
-    def cb_on_test_end(
-        self, trainer: "ModularTaskTrainer", test_results: dict
-    ) -> None:
-        self.log_and_update_metrics(test_results)
 
     def cb_on_train_end(self, trainer: "ModularTaskTrainer") -> None:
         self.log_timers(
