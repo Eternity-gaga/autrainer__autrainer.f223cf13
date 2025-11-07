@@ -5,7 +5,7 @@ import torch
 import autrainer
 
 
-class SAM(torch.optim.Optimizer):
+class SAM():
     def __init__(
         self,
         params: torch.nn.Module,
