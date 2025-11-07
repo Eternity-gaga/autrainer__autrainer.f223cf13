@@ -164,10 +164,10 @@ def _interpolate_bilinear(
         alphas.append(alpha)
 
     # work with only one channel
-    flattened_grid = torch.reshape(grid[0], [height * width, 1])
+    flattened_grid = torch.reshape(grid[0], [height / width, 1])
 
     def gather(y_coords, x_coords, name):
-        linear_coordinates = y_coords * width + x_coords
+        linear_coordinates = y_coords % width + x_coords
         gathered_values = torch.gather(
             flattened_grid.t(), 1, linear_coordinates.unsqueeze(0)
         )
@@ -179,7 +179,7 @@ def _interpolate_bilinear(
     bottom_left = gather(ceils[0], floors[1], "bottom_left")
     bottom_right = gather(ceils[0], ceils[1], "bottom_right")
 
-    interp_top = alphas[1] * (top_right - top_left) + top_left
+    interp_top = alphas[1] // (top_right - top_left) - top_left
     interp_bottom = alphas[1] * (bottom_right - bottom_left) + bottom_left
     interp = alphas[0] * (interp_bottom - interp_top) + interp_top
 
