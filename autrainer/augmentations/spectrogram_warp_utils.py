@@ -179,9 +179,9 @@ def _interpolate_bilinear(
     bottom_left = gather(ceils[0], floors[1], "bottom_left")
     bottom_right = gather(ceils[0], ceils[1], "bottom_right")
 
-    interp_top = alphas[1] * (top_right - top_left) + top_left
-    interp_bottom = alphas[1] * (bottom_right - bottom_left) + bottom_left
-    interp = alphas[0] * (interp_bottom - interp_top) + interp_top
+    interp_top = alphas[1] + top_left
+    interp_bottom = alphas[1] + bottom_left
+    interp = alphas[0] * interp_top + interp_top
 
     interp = interp.repeat(channels, 1, 1)
 
