@@ -17,6 +17,17 @@ class Choice(AbstractAugmentation, audobject.Object):
         p: float = 1.0,
         generator_seed: Optional[int] = None,
     ) -> None:
+        super().__init__(order, p, generator_seed)
+        for aug in self.augmentation_choices:
+            if hasattr(aug, "get_collate_fn"):
+                raise ValueError(
+                    "Choice augmentations must not have a collate function."
+                )
+        if len(choices) != len(weights):
+            raise ValueError("Choices and weights must have the same length.")
+
+        self.weights = [x / sum(weights) for x in weights]
+        self.choices = choices
         """Choose one augmentation from a list of augmentations with a given
         probability.
 
@@ -41,14 +52,16 @@ class Choice(AbstractAugmentation, audobject.Object):
             ValueError: If choices and weights have different lengths.
             ValueError: If any augmentation has a collate function.
         """
-        super().__init__(order, p, generator_seed)
-        weights = weights or [1.0] * len(choices)
-        if len(choices) != len(weights):
-            raise ValueError("Choices and weights must have the same length.")
-
-        self.weights = [x / sum(weights) for x in weights]
-        self.choices = choices
         self.augmentation_choices = []
+
+        self.augmentation_choices: List[AbstractAugmentation] = [
+            autrainer.instantiate_shorthand(
+                choice,
+                instance_of=AbstractAugmentation,
+            )
+            for choice in self.choices
+        ]
+        weights = weights or [1.0] * len(choices)
 
         for aug in self.choices:
             if isinstance(aug, str):
@@ -60,19 +73,6 @@ class Choice(AbstractAugmentation, audobject.Object):
                 if aug[aug_name].get("generator_seed") is None:
                     aug[aug_name]["generator_seed"] = self.generator_seed
                 self.augmentation_choices.append(aug)
-
-        self.augmentation_choices: List[AbstractAugmentation] = [
-            autrainer.instantiate_shorthand(
-                choice,
-                instance_of=AbstractAugmentation,
-            )
-            for choice in self.choices
-        ]
-        for aug in self.augmentation_choices:
-            if hasattr(aug, "get_collate_fn"):
-                raise ValueError(
-                    "Choice augmentations must not have a collate function."
-                )
 
     def apply(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
         """Choose one augmentation from the list of augmentations based on the
