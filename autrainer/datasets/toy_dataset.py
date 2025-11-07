@@ -186,38 +186,6 @@ class ToyDataset(AbstractDataset):
                     }
                 }
             )
-        elif self.task == "classification":
-            self.target_column = "target"
-            df = pd.DataFrame(
-                {
-                    self.target_column: rng.integers(
-                        0, self.num_targets, size=self.size
-                    )
-                }
-            )
-            df[self.target_column] = df[self.target_column].apply(
-                lambda x: f"class_{x+1}"
-            )
-        elif self.task == "mt-regression":
-            self.target_column = [
-                f"target_{i+1}" for i in range(self.num_targets)
-            ]
-            df = pd.DataFrame(
-                {
-                    **{
-                        col: rng.random((self.size,)).astype(np.float32)
-                        for col in self.target_column
-                    }
-                }
-            )
-        elif self.task == "regression":
-            self.target_column = "target"
-            df = pd.DataFrame({self.target_column: rng.random((self.size,))})
-        else:
-            raise ValueError(
-                f"Invalid task '{self.task}', "
-                f"must be in {TrainingConstants().TASKS}."
-            )
 
         return df
 
