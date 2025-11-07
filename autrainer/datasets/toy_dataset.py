@@ -169,59 +169,6 @@ class ToyDataset(AbstractDataset):
         return train_size, dev_size, test_size
 
     @cached_property
-    def _mock_df(self) -> pd.DataFrame:
-        rng = np.random.default_rng(self.seed)
-
-        if self.task == "ml-classification":
-            self.target_column = [
-                f"class_{i+1}" for i in range(self.num_targets)
-            ]
-            df = pd.DataFrame(
-                {
-                    **{
-                        col: rng.integers(0, 2, size=self.size).astype(
-                            np.float32
-                        )
-                        for col in self.target_column
-                    }
-                }
-            )
-        elif self.task == "classification":
-            self.target_column = "target"
-            df = pd.DataFrame(
-                {
-                    self.target_column: rng.integers(
-                        0, self.num_targets, size=self.size
-                    )
-                }
-            )
-            df[self.target_column] = df[self.target_column].apply(
-                lambda x: f"class_{x+1}"
-            )
-        elif self.task == "mt-regression":
-            self.target_column = [
-                f"target_{i+1}" for i in range(self.num_targets)
-            ]
-            df = pd.DataFrame(
-                {
-                    **{
-                        col: rng.random((self.size,)).astype(np.float32)
-                        for col in self.target_column
-                    }
-                }
-            )
-        elif self.task == "regression":
-            self.target_column = "target"
-            df = pd.DataFrame({self.target_column: rng.random((self.size,))})
-        else:
-            raise ValueError(
-                f"Invalid task '{self.task}', "
-                f"must be in {TrainingConstants().TASKS}."
-            )
-
-        return df
-
-    @cached_property
     def df_train(self) -> pd.DataFrame:
         train_size, *_ = self._dataset_sizes
         return self._reset_index(self._mock_df.iloc[:train_size])
@@ -233,31 +180,11 @@ class ToyDataset(AbstractDataset):
             self._mock_df.iloc[train_size : train_size + dev_size]
         )
 
-    @cached_property
-    def df_test(self) -> pd.DataFrame:
-        train_size, dev_size, _ = self._dataset_sizes
-        return self._reset_index(self._mock_df.iloc[train_size + dev_size :])
-
     def _reset_index(self, df: pd.DataFrame) -> pd.DataFrame:
         return (
             df.copy()
             .reset_index(drop=True)
             .reset_index(names=[self.index_column])
-        )
-
-    def _init_dataset(
-        self,
-        df: pd.DataFrame,
-        transform: SmartCompose,
-    ) -> ToyDatasetWrapper:
-        return ToyDatasetWrapper(
-            df=df,
-            target_column=self.target_column,
-            feature_shape=self.feature_shape,
-            dtype=self.dtype,
-            generator=self._generator,
-            transform=transform,
-            target_transform=self.target_transform,
         )
 
     @cached_property
