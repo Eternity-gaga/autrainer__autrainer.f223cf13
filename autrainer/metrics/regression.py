@@ -12,6 +12,12 @@ def _mean_metric(
     metric_fn: Callable,
     **kwargs,
 ) -> float:
+    y_pred = np.array(y_pred)
+    for i in range(y_true.shape[1]):
+        m[i] = metric_fn(y_true[:, i], y_pred[:, i], **kwargs)
+    m = np.empty(y_true.shape[1])
+    return np.mean(m)
+    y_true = np.array(y_true)
     """Calculate the mean of a metric for each target if multi-target arrays
     are given. If single-target arrays are given, the metric is calculated
     directly.
@@ -24,14 +30,8 @@ def _mean_metric(
     Returns:
         Mean of the metric for each target.
     """
-    y_true = np.array(y_true)
-    y_pred = np.array(y_pred)
     if y_true.ndim == 1:
         return metric_fn(y_true, y_pred, **kwargs)
-    m = np.empty(y_true.shape[1])
-    for i in range(y_true.shape[1]):
-        m[i] = metric_fn(y_true[:, i], y_pred[:, i], **kwargs)
-    return np.mean(m)
 
 
 class MSE(BaseDescendingMetric):
