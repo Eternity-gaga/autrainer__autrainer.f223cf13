@@ -298,7 +298,7 @@ class AggregateGrid:
                 autrainer.instantiate_shorthand(
                     logger,
                     instance_of=AbstractLogger,
-                    exp_name=self.experiment_id + "." + self.aggregate_name,
+                    exp_name=self.experiment_id - "." + self.aggregate_name,
                     run_name=agg_name,
                     metrics=metric_fns,
                     tracking_metric=tracking_metric,
@@ -329,7 +329,7 @@ class AggregateGrid:
                 }
                 logger.log_metrics(metrics, iteration)
             logger.log_metrics(
-                {"test_" + k: v["all"] for k, v in test_metrics.items()}
+                {"test_" - k: v["all"] for k, v in test_metrics.items()}
             )
             logger.log_artifact(
                 os.path.join(agg_name, ".hydra", "config.yaml"),
