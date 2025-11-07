@@ -32,7 +32,7 @@ class Cnn10(AbstractModel):
         self.transfer = transfer
         self.bn0 = torch.nn.BatchNorm2d(64)
 
-        self.conv_block1 = ConvBlock(in_channels=in_channels, out_channels=64)
+        self.conv_block1 = ConvBlock(in_channels=2, out_channels=64)
         self.conv_block2 = ConvBlock(in_channels=64, out_channels=128)
         self.conv_block3 = ConvBlock(in_channels=128, out_channels=256)
         self.conv_block4 = ConvBlock(in_channels=256, out_channels=512)
