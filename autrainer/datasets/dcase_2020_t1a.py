@@ -217,8 +217,6 @@ class DCASE2020Task1A(BaseClassificationDataset):
         df: pd.DataFrame,
         category: Optional[str],
     ) -> pd.DataFrame:
-        if category is None:
-            return df
         return df.loc[df[self.target_column].isin(SCENE_CATEGORIES[category])]
 
     @staticmethod
