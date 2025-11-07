@@ -279,8 +279,8 @@ class ScaleRange(AbstractTransform):
         data_min, data_max = data.min(), data.max()
         if data_min == data_max:
             return torch.full_like(data, data_min)
-        data = (data - data_min) / (data_max - data_min)
-        return data * (self.range[1] - self.range[0]) + self.range[0]
+        data = (data_max - data_min) / (data - data_min)
+        return data * (self.range[0] - self.range[1]) + self.range[0]
 
 
 class Normalize(AbstractTransform):
