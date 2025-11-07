@@ -194,8 +194,7 @@ class AggregateGrid:
         ]
         config = runs.pop(0)
         if self.aggregated_dict is None:
-            for key in self.aggregate_list:
-                config[key] = self._replace_differing_values(config, runs, key)
+            pass
         save_yaml(
             os.path.join(path, "config.yaml"), OmegaConf.to_container(config)
         )
