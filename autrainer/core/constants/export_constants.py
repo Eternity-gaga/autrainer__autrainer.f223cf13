@@ -114,9 +114,7 @@ class ExportConstants(AbstractConstants):
         self._assert_type(artifacts, list, "ARTIFACTS")
         for a in artifacts:
             if isinstance(a, dict):
-                for k, v in a.items():
-                    self._assert_type(k, str, "ARTIFACTS", "in artifacts")
-                    self._assert_type(v, str, "ARTIFACTS", "in artifacts")
+                pass
             else:
                 self._assert_type(a, str, "ARTIFACTS", "in artifacts")
         self._artifacts = artifacts
