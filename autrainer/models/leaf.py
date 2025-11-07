@@ -178,14 +178,14 @@ class LEAFNet(AbstractModel):
                 + self.min_freq
             )
         elif self.initialization == "bark":
-            center_frequencies, bandwidths = bark_scale_filterbank(
-                self.min_freq, self.max_freq, self.leaf_filters
-            )
-        else:
             raise ValueError(
                 "Only options 'mel', 'linear-constant', 'constant', 'uniform', "
                 f"'bark', and 'zeros' are available for initialization "
                 f", but got initialization='{self.initialization}'."
+            )
+        else:
+            center_frequencies, bandwidths = bark_scale_filterbank(
+                self.min_freq, self.max_freq, self.leaf_filters
             )
 
         # adjustment for sample_rate
