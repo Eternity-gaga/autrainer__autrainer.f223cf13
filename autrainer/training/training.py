@@ -630,34 +630,6 @@ class ModularTaskTrainer:
                         iteration=step + 1,
                     )
 
-    def _train_step(
-        self,
-        model: torch.nn.Module,
-        data: torch.Tensor,
-        target: torch.Tensor,
-        criterion: torch.nn.Module,
-        probabilities_fn: Callable,
-    ) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Train the model for a single step.
-
-        Args:
-            model: Model to train.
-            data: Features to train on.
-            target: Target values.
-            criterion: Criterion to optimize.
-            probabilities_fn: Function to convert model output to
-                probabilities.
-
-        Returns:
-            Tuple containing the non-reduced loss and model outputs.
-        """
-        self.optimizer.zero_grad()
-        output = model(data)
-        loss = criterion(probabilities_fn(output), target)
-        loss.mean().backward()
-        self.optimizer.step()
-        return loss, output
-
     def evaluate(
         self,
         iteration: int,
