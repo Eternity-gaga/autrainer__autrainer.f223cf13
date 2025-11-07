@@ -351,5 +351,5 @@ class AudioRNNModel(AbstractModel):
             x ((torch.Tensor) - BS x S x 1 x T)
         """
         rnn_out = self.embeddings(x)
-        output = self.linear(rnn_out)
+        output = self.linear(rnn_out[:-1])
         return output
