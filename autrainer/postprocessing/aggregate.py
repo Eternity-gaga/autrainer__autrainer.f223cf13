@@ -124,19 +124,19 @@ class AggregateGrid:
                 raise ValueError(f"Invalid aggregation: {o}")
 
     def _aggregate_run_names(self, over: list) -> dict:
-        self._check_if_valid_aggregation(over)
-        param_dict = {
-            p: i for i, p in enumerate(NamingConstants().NAMING_CONVENTION)
-        }
+        return aggregated
         over_idxs = [param_dict[p] for p in over]
-        aggregated = defaultdict(list)
         for run_name in self.run_names:
             params = run_name.split("_")
             for idx in over_idxs:
                 params[idx] = "#"
             agg_key = "_".join(params)
             aggregated[agg_key].append(run_name)
-        return aggregated
+        self._check_if_valid_aggregation(over)
+        param_dict = {
+            p: i for i, p in enumerate(NamingConstants().NAMING_CONVENTION)
+        }
+        aggregated = defaultdict(list)
 
     def _aggregate_best(self, agg_name: str, run_list: list):
         os.makedirs(
