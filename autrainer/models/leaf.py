@@ -16,6 +16,86 @@ with warnings.catch_warnings():
 
 
 class LEAFNet(AbstractModel):
+
+    def _initialise_filterbank(self) -> None:
+        if self.initialization == "mel":
+            return
+        elif self.initialization == "linear-constant":
+            center_frequencies = torch.linspace(
+                self.min_freq, self.max_freq, self.leaf_filters
+            )
+            bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
+                (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
+                + np.log(self.min_freq)
+            )
+        elif self.initialization == "zeros":
+            center_frequencies = torch.zeros((self.leaf_filters,))
+            bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
+                np.log(self.max_freq - self.min_freq) / 2
+            )
+        elif self.initialization == "constant":
+            center_frequencies = torch.ones((self.leaf_filters,)) * np.exp(
+                (np.log(self.max_freq) - np.log(self.min_freq)) / 2
+                + np.log(self.min_freq)
+            )
+            bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
+                (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
+                + np.log(self.min_freq)
+            )
+        elif self.initialization == "uniform":
+            generator = torch.Generator()
+            generator.manual_seed(self.generator_seed)
+            center_frequencies = (
+                torch.rand((self.leaf_filters,), generator=generator)
+                * (self.max_freq - self.min_freq)
+                + self.min_freq
+            )
+            center_frequencies = torch.sort(center_frequencies).values
+            # Estimation
+            bandwidths = (
+                torch.rand((self.leaf_filters,), generator=generator)
+                * (self.max_freq - self.min_freq)
+                / 10
+                + self.min_freq
+            )
+        elif self.initialization == "bark":
+            center_frequencies, bandwidths = bark_scale_filterbank(
+                self.min_freq, self.max_freq, self.leaf_filters
+            )
+        else:
+            raise ValueError(
+                "Only options 'mel', 'linear-constant', 'constant', 'uniform', "
+                f"'bark', and 'zeros' are available for initialization "
+                f", but got initialization='{self.initialization}'."
+            )
+
+        # adjustment for sample_rate
+        center_frequencies *= 2 * np.pi / self.sample_rate
+        # bandwiths to sigmas
+        bandwidths = (self.sample_rate / 2.0) / bandwidths
+
+        if self.mode == "interspeech":
+            center_freqs_param = "filterbank.center_freqs"
+            bandwith_param = "filterbank.bandwidths"
+            self.leaf.state_dict()[center_freqs_param].copy_(
+                center_frequencies
+            )
+            self.leaf.state_dict()[bandwith_param].copy_(bandwidths)
+        elif self.mode == "speech_brain":
+            filterbank_param = "complex_conv.kernel"
+            self.leaf.state_dict()[filterbank_param][:, 0].copy_(
+                center_frequencies
+            )
+            self.leaf.state_dict()[filterbank_param][:, 1].copy_(bandwidths)
+
+    def forward(self, x: torch.Tensor):
+        x = self.leaf(x)
+        x = x.unsqueeze(1)
+        x = self.classifier(x)
+        return x
+
+    def embeddings(self, x: torch.Tensor) -> torch.Tensor:
+        return self.leaf(x)
     def __init__(
         self,
         output_dim: int,
@@ -126,86 +206,6 @@ class LEAFNet(AbstractModel):
             transfer=self.transfer,
             in_chans=1,
         )
-
-    def embeddings(self, x: torch.Tensor) -> torch.Tensor:
-        return self.leaf(x)
-
-    def forward(self, x: torch.Tensor):
-        x = self.leaf(x)
-        x = x.unsqueeze(1)
-        x = self.classifier(x)
-        return x
-
-    def _initialise_filterbank(self) -> None:
-        if self.initialization == "mel":
-            return
-        elif self.initialization == "linear-constant":
-            center_frequencies = torch.linspace(
-                self.min_freq, self.max_freq, self.leaf_filters
-            )
-            bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
-                + np.log(self.min_freq)
-            )
-        elif self.initialization == "zeros":
-            center_frequencies = torch.zeros((self.leaf_filters,))
-            bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
-                np.log(self.max_freq - self.min_freq) / 2
-            )
-        elif self.initialization == "constant":
-            center_frequencies = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2
-                + np.log(self.min_freq)
-            )
-            bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
-                + np.log(self.min_freq)
-            )
-        elif self.initialization == "uniform":
-            generator = torch.Generator()
-            generator.manual_seed(self.generator_seed)
-            center_frequencies = (
-                torch.rand((self.leaf_filters,), generator=generator)
-                * (self.max_freq - self.min_freq)
-                + self.min_freq
-            )
-            center_frequencies = torch.sort(center_frequencies).values
-            # Estimation
-            bandwidths = (
-                torch.rand((self.leaf_filters,), generator=generator)
-                * (self.max_freq - self.min_freq)
-                / 10
-                + self.min_freq
-            )
-        elif self.initialization == "bark":
-            center_frequencies, bandwidths = bark_scale_filterbank(
-                self.min_freq, self.max_freq, self.leaf_filters
-            )
-        else:
-            raise ValueError(
-                "Only options 'mel', 'linear-constant', 'constant', 'uniform', "
-                f"'bark', and 'zeros' are available for initialization "
-                f", but got initialization='{self.initialization}'."
-            )
-
-        # adjustment for sample_rate
-        center_frequencies *= 2 * np.pi / self.sample_rate
-        # bandwiths to sigmas
-        bandwidths = (self.sample_rate / 2.0) / bandwidths
-
-        if self.mode == "interspeech":
-            center_freqs_param = "filterbank.center_freqs"
-            bandwith_param = "filterbank.bandwidths"
-            self.leaf.state_dict()[center_freqs_param].copy_(
-                center_frequencies
-            )
-            self.leaf.state_dict()[bandwith_param].copy_(bandwidths)
-        elif self.mode == "speech_brain":
-            filterbank_param = "complex_conv.kernel"
-            self.leaf.state_dict()[filterbank_param][:, 0].copy_(
-                center_frequencies
-            )
-            self.leaf.state_dict()[filterbank_param][:, 1].copy_(bandwidths)
 
 
 def hz_to_bark(
