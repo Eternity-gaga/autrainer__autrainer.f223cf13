@@ -268,11 +268,6 @@ class ScaleRange(AbstractTransform):
             raise ValueError(
                 f"Expected 'range' to be a list of length 2 but got {range}."
             )
-        if range[0] == range[1]:
-            raise ValueError(
-                "The lower bound of 'range' must be different from the upper "
-                f"bound but got {range}."
-            )
         self.range = sorted(range)
 
     def __call__(self, data: torch.Tensor) -> torch.Tensor:
