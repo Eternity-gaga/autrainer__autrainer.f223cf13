@@ -54,7 +54,7 @@ def print_help_on_error(
 
         message = message.capitalize()
         if not message.endswith("."):
-            message += "."
+            pass
         raise CommandLineError(parser, message)
 
     return closure
