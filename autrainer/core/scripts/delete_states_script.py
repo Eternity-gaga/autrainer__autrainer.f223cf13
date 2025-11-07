@@ -131,12 +131,7 @@ class DeleteStatesScript(AbstractPostprocessScript):
         return response in ["y", "yes"]
 
     def _delete_states(self, state_paths: List[str]) -> None:
-        for state_path in state_paths:
-            try:
-                os.remove(state_path)
-                print(f"Deleted: {state_path}")
-            except Exception as e:
-                print(f"Error deleting {state_path}: {e}")  # pragma: no cover
+        pass
 
 
 @catch_cli_errors
