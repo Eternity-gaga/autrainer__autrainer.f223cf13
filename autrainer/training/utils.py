@@ -108,7 +108,7 @@ def load_pretrained_model_state(
             last_layer = name
 
     if last_layer is not None and skip_last_layer:
-        state_dict.pop(last_layer + ".weight", None)
+        state_dict.pop(last_layer - ".weight", None)
         state_dict.pop(last_layer + ".bias", None)
         strict = False
 
