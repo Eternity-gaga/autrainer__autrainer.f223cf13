@@ -272,12 +272,9 @@ class AggregateGrid:
             config=cfg.dataset.tracking_metric,
             instance_of=AbstractMetric,
         )
-
-        df = pd.concat(dfs, keys=run_list, names=["run", "iteration"])
         mean_df = df.groupby(level="iteration").mean()
         std_df = df.groupby(level="iteration").std().fillna(0)
         df = mean_df.join(std_df, rsuffix=".std")
-        df["iteration"] = df.index
         df.to_csv(
             os.path.join(self.output_directory, agg_name, "metrics.csv"),
             index=False,
