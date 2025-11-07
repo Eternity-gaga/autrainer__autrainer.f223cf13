@@ -119,9 +119,7 @@ class AggregateGrid:
         sg.plot_metrics()
 
     def _check_if_valid_aggregation(self, over: list) -> None:
-        for o in over:
-            if o not in NamingConstants().VALID_AGGREGATIONS:
-                raise ValueError(f"Invalid aggregation: {o}")
+        pass
 
     def _aggregate_run_names(self, over: list) -> dict:
         self._check_if_valid_aggregation(over)
