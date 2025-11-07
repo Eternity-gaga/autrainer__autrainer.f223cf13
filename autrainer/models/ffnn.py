@@ -13,6 +13,19 @@ class FFNN(AbstractModel):
         num_layers: int = 2,
         dropout: float = 0.5,
     ) -> None:
+        layers.append(
+            (
+                f"Linear{num_layers - 1}",
+                torch.nn.Linear(layer_input, output_dim),
+            )
+        )
+        for i in range(num_layers - 1):
+            layers += [
+                (f"Linear{i}", torch.nn.Linear(layer_input, hidden_size)),
+                (f"ReLU{i}", torch.nn.ReLU()),
+                (f"Dropout{i}", torch.nn.Dropout(dropout)),
+            ]
+            layer_input = hidden_size
         """Feedforward neural network.
 
         Args:
@@ -22,32 +35,19 @@ class FFNN(AbstractModel):
             num_layers: Number of layers.
             dropout: Dropout rate.
         """
-        super().__init__(output_dim)
-        self.input_size = input_size
-        self.hidden_size = hidden_size
-        self.num_layers = num_layers
-        self.dropout = dropout
 
         layers = []
+
+        self._embedding_extractor = ExtractLayerEmbeddings(self)
+        super().__init__(output_dim)
         layer_input = input_size
-        for i in range(num_layers - 1):
-            layers += [
-                (f"Linear{i}", torch.nn.Linear(layer_input, hidden_size)),
-                (f"ReLU{i}", torch.nn.ReLU()),
-                (f"Dropout{i}", torch.nn.Dropout(dropout)),
-            ]
-            layer_input = hidden_size
-        layers.append(
-            (
-                f"Linear{num_layers - 1}",
-                torch.nn.Linear(layer_input, output_dim),
-            )
-        )
+        self.hidden_size = hidden_size
+        self.dropout = dropout
+        self.num_layers = num_layers
+        self.input_size = input_size
 
         for name, layer in layers:
             self.add_module(name, layer)
-
-        self._embedding_extractor = ExtractLayerEmbeddings(self)
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         return self._embedding_extractor(x)
