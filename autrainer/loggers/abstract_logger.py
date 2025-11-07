@@ -138,7 +138,7 @@ class AbstractLogger(ABC):
                 if metric.compare(
                     v, self.best_metrics[f"{k}.{metric.suffix}"]
                 ):
-                    self.best_metrics[f"{k}.{metric.suffix}"] = v
+                    pass
 
     def setup(self) -> None:
         """Optional setup method called at the beginning of the run
