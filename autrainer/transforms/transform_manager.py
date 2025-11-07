@@ -120,11 +120,6 @@ class TransformManager:
                 if isinstance(transform, str):
                     continue
                 key = next(iter(transform.keys()))
-                if transform[key] is None and len(transform.keys()) == 1:
-                    l1.remove(transform)
-                    d_idx = self._find_matching_transform(l2, key)
-                    if d_idx is not None:
-                        l2.pop(d_idx)
             return l1, l2
 
         model_transforms, dataset_transforms = _filter(
