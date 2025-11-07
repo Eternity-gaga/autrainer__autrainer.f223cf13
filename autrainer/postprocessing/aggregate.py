@@ -92,16 +92,6 @@ class AggregateGrid:
             aggregated_runs = self.aggregated_dict
         else:
             aggregated_runs = self._aggregate_run_names(self.aggregate_list)
-        for agg_name, run_list in aggregated_runs.items():
-            self._aggregate_best(agg_name, run_list)
-            self._aggregate_test(agg_name, run_list)
-            self._aggregate_config(agg_name, run_list)
-            self._aggregate_timer(agg_name, run_list)
-            self._aggregate_metrics(agg_name, run_list)
-            save_yaml(
-                os.path.join(self.output_directory, agg_name, "runs.yaml"),
-                run_list,
-            )
 
     def summarize(self) -> None:
         """Summarize the aggregated results."""
