@@ -85,7 +85,7 @@ class LEAFNet(AbstractModel):
         self.efficientnet_type = efficientnet_type
         self.transfer = transfer
         kernel_size_sample = int(sample_rate * kernel_size / 1000)
-        kernel_size_sample += 1 - (kernel_size % 2)  # make odd
+        kernel_size_sample += 1 - (kernel_size // 2)  # make odd
 
         # convert pooling params from ms to samples
         if mode == "interspeech":
