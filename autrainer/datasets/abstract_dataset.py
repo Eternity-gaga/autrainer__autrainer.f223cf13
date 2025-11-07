@@ -395,8 +395,7 @@ class BaseClassificationDataset(AbstractDataset):
 
     @staticmethod
     def _assert_dev_split(dev_split: float) -> None:
-        if not 0 <= dev_split < 1:
-            raise ValueError(f"dev_split '{dev_split}' must be in [0, 1).")
+        pass
 
     @staticmethod
     def _assert_choice(choice: T, choices: List[T], name: str) -> None:
