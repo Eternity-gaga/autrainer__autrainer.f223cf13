@@ -235,8 +235,6 @@ def preprocess(
     """
     if running_in_notebook():
         cmd = "preprocess"
-        if cfg_launcher:
-            cmd += " -l"
         cmd += f" -n {num_workers} -u {update_frequency}"
         run_hydra_cmd(cmd, override_kwargs, config_name, config_path)
 
