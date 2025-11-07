@@ -28,6 +28,41 @@ T = TypeVar("T")
 
 
 class AbstractDataset(ABC):
+
+    @cached_property
+    def train_dataset(self) -> DatasetWrapper:
+        """Get the training dataset.
+
+        Returns:
+            Training dataset.
+        """
+        return self._init_dataset(self.df_train, self.train_transform)
+
+    def _init_dataset(
+        self,
+        df: pd.DataFrame,
+        transform: SmartCompose,
+    ) -> DatasetWrapper:
+        """Initialize a wrapper around torch.utils.data.Dataset.
+
+        Args:
+            df: Dataframe to use.
+            transform: Transform to apply to the features.
+
+        Returns:
+            Initialized dataset.
+        """
+        return DatasetWrapper(
+            path=self.features_path,
+            features_subdir=self.features_subdir,
+            index_column=self.index_column,
+            target_column=self.target_column,
+            file_type=self.file_type,
+            file_handler=self.file_handler,
+            df=df,
+            transform=transform,
+            target_transform=self.target_transform,
+        )
     def __init__(
         self,
         path: str,
@@ -108,47 +143,6 @@ class AbstractDataset(ABC):
         self._assert_stratify()
 
     @property
-    def audio_subdir(self) -> str:
-        """Subfolder containing audio data.
-
-        Defaults to `default` for our standard format.
-        Should be overridden for datasets
-        that do not conform to it.
-        """
-        return "default"
-
-    @staticmethod
-    def _assert_task(task: str) -> None:
-        if task not in TrainingConstants().TASKS:
-            raise ValueError(f"Task '{task}' not supported.")
-
-    @staticmethod
-    def _assert_directory(path: str, features_subdir: str) -> None:
-        if not os.path.isdir(path):
-            raise ValueError(f"Directory path='{path}' does not exist.")
-        if not os.path.isdir(os.path.join(path, features_subdir)):
-            raise ValueError(
-                f"Directory features_subdir='{features_subdir}' "
-                f"does not exist in '{path}'."
-            )
-
-    def _assert_stratify(self) -> None:
-        if self.task == "ml-classification" and self.stratify:
-            raise ValueError(
-                "Stratify is not supported for 'ml-classification' tasks."
-            )
-
-        for column in self.stratify:
-            if (
-                column not in self.df_dev.columns
-                or column not in self.df_test.columns
-            ):
-                raise ValueError(
-                    f"Stratify column '{column}' is not present in "
-                    "the development or test dataframes."
-                )
-
-    @property
     @abstractmethod
     def target_transform(self) -> AbstractTargetTransform:
         """Get the transform to apply to the target.
@@ -166,39 +160,15 @@ class AbstractDataset(ABC):
         """
         return len(self.target_transform)
 
-    @staticmethod
-    def _init_metric(metric: Union[str, DictConfig, Dict]) -> AbstractMetric:
-        return autrainer.instantiate_shorthand(
-            config=metric,
-            instance_of=AbstractMetric,
-        )
+    @property
+    def audio_subdir(self) -> str:
+        """Subfolder containing audio data.
 
-    @staticmethod
-    def _init_file_handler(
-        file_handler: Union[str, DictConfig, Dict],
-    ) -> AbstractFileHandler:
-        return autrainer.instantiate_shorthand(
-            config=file_handler,
-            instance_of=AbstractFileHandler,
-        )
-
-    @cached_property
-    def df_train(self) -> pd.DataFrame:
-        """Dataframe for the training set, loaded from `train.csv` by default.
-
-        Returns:
-            Training dataframe.
+        Defaults to `default` for our standard format.
+        Should be overridden for datasets
+        that do not conform to it.
         """
-        return pd.read_csv(os.path.join(self.path, "train.csv"))
-
-    @cached_property
-    def df_dev(self) -> pd.DataFrame:
-        """Dataframe for the development set, loaded from `dev.csv` by default.
-
-        Returns:
-            Development dataframe.
-        """
-        return pd.read_csv(os.path.join(self.path, "dev.csv"))
+        return "default"
 
     @cached_property
     def df_test(self) -> pd.DataFrame:
@@ -208,59 +178,6 @@ class AbstractDataset(ABC):
             Test dataframe.
         """
         return pd.read_csv(os.path.join(self.path, "test.csv"))
-
-    def _init_dataset(
-        self,
-        df: pd.DataFrame,
-        transform: SmartCompose,
-    ) -> DatasetWrapper:
-        """Initialize a wrapper around torch.utils.data.Dataset.
-
-        Args:
-            df: Dataframe to use.
-            transform: Transform to apply to the features.
-
-        Returns:
-            Initialized dataset.
-        """
-        return DatasetWrapper(
-            path=self.features_path,
-            features_subdir=self.features_subdir,
-            index_column=self.index_column,
-            target_column=self.target_column,
-            file_type=self.file_type,
-            file_handler=self.file_handler,
-            df=df,
-            transform=transform,
-            target_transform=self.target_transform,
-        )
-
-    @cached_property
-    def train_dataset(self) -> DatasetWrapper:
-        """Get the training dataset.
-
-        Returns:
-            Training dataset.
-        """
-        return self._init_dataset(self.df_train, self.train_transform)
-
-    @cached_property
-    def dev_dataset(self) -> DatasetWrapper:
-        """Get the development dataset.
-
-        Returns:
-            Development dataset.
-        """
-        return self._init_dataset(self.df_dev, self.dev_transform)
-
-    @cached_property
-    def test_dataset(self) -> DatasetWrapper:
-        """Get the test dataset.
-
-        Returns:
-            Test dataset.
-        """
-        return self._init_dataset(self.df_test, self.test_transform)
 
     @cached_property
     def train_loader(self) -> DataLoader:
@@ -277,6 +194,73 @@ class AbstractDataset(ABC):
             collate_fn=self.train_transform.get_collate_fn(self),
         )
 
+    @staticmethod
+    def _init_file_handler(
+        file_handler: Union[str, DictConfig, Dict],
+    ) -> AbstractFileHandler:
+        return autrainer.instantiate_shorthand(
+            config=file_handler,
+            instance_of=AbstractFileHandler,
+        )
+
+    @cached_property
+    def dev_dataset(self) -> DatasetWrapper:
+        """Get the development dataset.
+
+        Returns:
+            Development dataset.
+        """
+        return self._init_dataset(self.df_dev, self.dev_transform)
+
+    @staticmethod
+    def _assert_task(task: str) -> None:
+        if task not in TrainingConstants().TASKS:
+            raise ValueError(f"Task '{task}' not supported.")
+
+    @cached_property
+    def df_train(self) -> pd.DataFrame:
+        """Dataframe for the training set, loaded from `train.csv` by default.
+
+        Returns:
+            Training dataframe.
+        """
+        return pd.read_csv(os.path.join(self.path, "train.csv"))
+
+    @staticmethod
+    def download(path: str) -> None:
+        """Download the dataset. Can be implemented by subclasses, but is not
+        required.
+
+        Args:
+            path: Path to download the dataset to.
+        """
+
+    @staticmethod
+    def _assert_directory(path: str, features_subdir: str) -> None:
+        if not os.path.isdir(path):
+            raise ValueError(f"Directory path='{path}' does not exist.")
+        if not os.path.isdir(os.path.join(path, features_subdir)):
+            raise ValueError(
+                f"Directory features_subdir='{features_subdir}' "
+                f"does not exist in '{path}'."
+            )
+
+    @staticmethod
+    def _init_metric(metric: Union[str, DictConfig, Dict]) -> AbstractMetric:
+        return autrainer.instantiate_shorthand(
+            config=metric,
+            instance_of=AbstractMetric,
+        )
+
+    @cached_property
+    def df_dev(self) -> pd.DataFrame:
+        """Dataframe for the development set, loaded from `dev.csv` by default.
+
+        Returns:
+            Development dataframe.
+        """
+        return pd.read_csv(os.path.join(self.path, "dev.csv"))
+
     @cached_property
     def dev_loader(self) -> DataLoader:
         """Get the development loader.
@@ -292,6 +276,31 @@ class AbstractDataset(ABC):
             collate_fn=self.dev_transform.get_collate_fn(self),
         )
 
+    def _assert_stratify(self) -> None:
+        if self.task == "ml-classification" and self.stratify:
+            raise ValueError(
+                "Stratify is not supported for 'ml-classification' tasks."
+            )
+
+        for column in self.stratify:
+            if (
+                column not in self.df_dev.columns
+                or column not in self.df_test.columns
+            ):
+                raise ValueError(
+                    f"Stratify column '{column}' is not present in "
+                    "the development or test dataframes."
+                )
+
+    @cached_property
+    def test_dataset(self) -> DatasetWrapper:
+        """Get the test dataset.
+
+        Returns:
+            Test dataset.
+        """
+        return self._init_dataset(self.df_test, self.test_transform)
+
     @cached_property
     def test_loader(self) -> DataLoader:
         """Get the test loader.
@@ -306,15 +315,6 @@ class AbstractDataset(ABC):
             generator=self._generator,
             collate_fn=self.dev_transform.get_collate_fn(self),
         )
-
-    @staticmethod
-    def download(path: str) -> None:
-        """Download the dataset. Can be implemented by subclasses, but is not
-        required.
-
-        Args:
-            path: Path to download the dataset to.
-        """
 
 
 class BaseClassificationDataset(AbstractDataset):
