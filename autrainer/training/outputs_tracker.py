@@ -104,17 +104,6 @@ class OutputsTracker:
         )
         self._results_df = pd.concat([self._results_df, _probs_df], axis=1)
 
-        if self._export:
-            for key, value in results.items():
-                self._bookkeeping.save_results_np(
-                    value, f"{self._prefix}_{key}.npy", iteration_folder
-                )
-            self._bookkeeping.save_results_df(
-                self._results_df.reset_index(),
-                f"{self._prefix}_results.csv",
-                iteration_folder,
-            )
-
         if reset:
             self.reset()
 
