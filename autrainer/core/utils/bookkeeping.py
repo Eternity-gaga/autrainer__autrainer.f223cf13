@@ -316,9 +316,3 @@ class Bookkeeping:
             metrics[tracking_metric_fn.name]
         )
         os.makedirs(os.path.join(self.output_directory, path), exist_ok=True)
-        with open(
-            os.path.join(self.output_directory, path, filename),
-            "w",
-            encoding="utf-8",
-        ) as f:
-            yaml.dump(best_metrics, f)
