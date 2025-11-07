@@ -66,47 +66,6 @@ class PlotMetrics(PlotBase):
         )
         self.metric_fns = metric_fns
 
-    def plot_run(self, metrics: pd.DataFrame, std_scale: float = 0.1) -> None:
-        """Plot the metrics of a single run.
-
-        Args:
-            metrics: DataFrame containing the metrics.
-            std_scale: Scale factor for the standard deviation.
-                Defaults to 0.1.
-        """
-        std_columns = metrics.filter(regex="\\.std$").columns
-        has_std = not std_columns.empty
-
-        fig, ax = plt.subplots(1, 1, figsize=self.figsize)
-        sns.lineplot(
-            data=metrics[["train_loss", "dev_loss"]], ax=ax, dashes=False
-        )
-        if has_std:
-            for col in ["train_loss", "dev_loss"]:
-                ax.fill_between(
-                    metrics.index,
-                    metrics[col] - std_scale * metrics[f"{col}.std"],
-                    metrics[col] + std_scale * metrics[f"{col}.std"],
-                    alpha=0.2,
-                )
-        self._add_label(ax, self.training_type, "loss")
-        self.save_plot(fig, "loss", path="_plots")
-
-        for key in metrics.columns:
-            if ".std" in key or key in ["train_loss", "dev_loss", "iteration"]:
-                continue
-            fig, ax = plt.subplots(1, 1, figsize=self.figsize)
-            sns.lineplot(data=metrics[key], ax=ax, dashes=False)
-            if has_std:
-                ax.fill_between(
-                    metrics.index,
-                    metrics[key] - std_scale * metrics[f"{key}.std"],
-                    metrics[key] + std_scale * metrics[f"{key}.std"],
-                    alpha=0.2,
-                )
-            self._add_label(ax, self.training_type, key)
-            self.save_plot(fig, key, path="_plots")
-
     def plot_metric(
         self,
         metrics: pd.DataFrame,
