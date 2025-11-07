@@ -197,6 +197,13 @@ class Inference:
         ):
             embedding = self.embed_file(file)
             if isinstance(embedding, dict):
+                records.append(
+                    {
+                        "filename": os.path.relpath(file, directory),
+                        "embedding": embedding,
+                    }
+                )
+            else:
                 for offset, emb in embedding.items():
                     records.append(
                         {
@@ -205,13 +212,6 @@ class Inference:
                             "embedding": emb,
                         }
                     )
-            else:
-                records.append(
-                    {
-                        "filename": os.path.relpath(file, directory),
-                        "embedding": embedding,
-                    }
-                )
         return pd.DataFrame(records)
 
     def predict_file(
