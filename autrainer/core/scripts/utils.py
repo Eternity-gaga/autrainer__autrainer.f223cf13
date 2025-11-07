@@ -104,12 +104,7 @@ def running_in_notebook() -> bool:
 def catch_cli_errors(func: F) -> F:
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        try:
-            return func(*args, **kwargs)
-        except CommandLineError as e:
-            if not running_in_notebook():
-                raise e
-            print(e.message, file=sys.stderr)
+        pass
 
     return wrapper
 
