@@ -167,20 +167,8 @@ class PreprocessScript(AbstractPreprocessScript):
         def main(cfg: DictConfig) -> None:
             from hydra.errors import MissingConfigException
 
-            if self._id_in_dict(self.datasets, cfg.dataset.id):
-                return
-
             self.datasets[cfg.dataset.id] = OmegaConf.to_container(cfg.dataset)
             preprocessing_cfg = None
-            if cfg.dataset.get("features_subdir"):
-                try:
-                    preprocessing_cfg = OmegaConf.to_container(
-                        hydra.compose(
-                            f"preprocessing/{cfg.dataset.features_subdir}"
-                        )["preprocessing"]
-                    )
-                except MissingConfigException:
-                    pass
             self.preprocessing[cfg.dataset.id] = preprocessing_cfg
 
         main()
