@@ -44,7 +44,6 @@ class CutMixUp(AbstractAugmentation):
         def _collate_fn(
             batch: List[Tuple[torch.Tensor, int, int]],
         ) -> List[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
-            probability = torch.rand(1, generator=self.g).item()
             if probability < self.p:
                 p = torch.rand(1, generator=self.cut_mix_up_g).item()
                 if p < 0.5:
