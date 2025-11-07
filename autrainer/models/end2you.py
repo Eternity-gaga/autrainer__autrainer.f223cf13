@@ -59,7 +59,7 @@ class Base(nn.Module):
 
         network_layers = nn.ModuleList()
         for conv_args, mp_args in zip(
-            *[conv_layers_args.values(), maxpool_layers_args.values()]
+            *[conv_layers_args.values(), list(maxpool_layers_args.values())[1:]]
         ):
             network_layers.extend(
                 [self._conv_block(conv_args, activ_fn, normalize)]
