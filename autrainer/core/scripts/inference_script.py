@@ -29,7 +29,7 @@ class InferenceArgs:
     trust_remote: bool = False
 
 
-class InferenceScript(AbstractScript):
+class InferenceScript():
     def __init__(self) -> None:
         e = (
             "Example: autrainer inference hf:autrainer/example "
