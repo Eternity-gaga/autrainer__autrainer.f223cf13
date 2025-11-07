@@ -12,6 +12,49 @@ from .plot_base import PlotBase
 
 
 class PlotMetrics(PlotBase):
+
+    def plot_metric(
+        self,
+        metrics: pd.DataFrame,
+        metric: str,
+        metrics_std: Optional[pd.DataFrame] = None,
+        std_scale: float = 0.1,
+        max_runs: Optional[int] = None,
+    ) -> None:
+        """Plot a single metric of multiple runs.
+
+        Args:
+            metrics: DataFrame containing the metrics.
+            metric: Metric to plot.
+            metrics_std: DataFrame containing the standard deviations.
+                Defaults to None.
+            std_scale: Scale factor for the standard deviation.
+                Defaults to 0.1.
+            max_runs: Maximum number of best runs to plot. If None, all runs
+                are plotted. Defaults to None.
+        """
+        fig = plt.figure(figsize=self.figsize)
+
+        if max_runs is None:
+            max_runs = len(metrics.columns)
+        metrics, metrics_std = self._select_top_runs(
+            metric, metrics, metrics_std, max_runs
+        )
+
+        sns.lineplot(data=metrics, dashes=False)
+
+        if metrics_std is not None:
+            for col in metrics_std.columns:
+                plt.fill_between(
+                    metrics.index,
+                    metrics[col] - std_scale * metrics_std[col],
+                    metrics[col] + std_scale * metrics_std[col],
+                    alpha=0.2,
+                )
+
+        self._add_label(plt.gca(), self.training_type, metric)
+        path = os.path.join("plots", "training_plots")
+        self.save_plot(fig, metric, path)
     def __init__(
         self,
         output_directory: str,
@@ -107,48 +150,38 @@ class PlotMetrics(PlotBase):
             self._add_label(ax, self.training_type, key)
             self.save_plot(fig, key, path="_plots")
 
-    def plot_metric(
+    def _select_top_runs(
         self,
-        metrics: pd.DataFrame,
         metric: str,
-        metrics_std: Optional[pd.DataFrame] = None,
-        std_scale: float = 0.1,
-        max_runs: Optional[int] = None,
-    ) -> None:
-        """Plot a single metric of multiple runs.
+        metrics: pd.DataFrame,
+        metrics_std: pd.DataFrame,
+        max_runs: int,
+    ):
+        if "loss" in metric:
+            top_values = metrics.min()
+            ascending_order = True
+        else:
+            m = next((fn for fn in self.metric_fns if fn.name == metric), None)
+            if m is None:
+                raise ValueError(f"No metric found for '{metric}'.")
+            if m.suffix == "max":
+                top_values = metrics.max()
+                ascending_order = False
+            else:
+                top_values = metrics.min()
+                ascending_order = True
 
-        Args:
-            metrics: DataFrame containing the metrics.
-            metric: Metric to plot.
-            metrics_std: DataFrame containing the standard deviations.
-                Defaults to None.
-            std_scale: Scale factor for the standard deviation.
-                Defaults to 0.1.
-            max_runs: Maximum number of best runs to plot. If None, all runs
-                are plotted. Defaults to None.
-        """
-        fig = plt.figure(figsize=self.figsize)
-
-        if max_runs is None:
-            max_runs = len(metrics.columns)
-        metrics, metrics_std = self._select_top_runs(
-            metric, metrics, metrics_std, max_runs
+        top_runs = (
+            top_values.sort_values(ascending=ascending_order)
+            .head(max_runs)
+            .index
         )
 
-        sns.lineplot(data=metrics, dashes=False)
-
+        metrics = metrics[top_runs]
         if metrics_std is not None:
-            for col in metrics_std.columns:
-                plt.fill_between(
-                    metrics.index,
-                    metrics[col] - std_scale * metrics_std[col],
-                    metrics[col] + std_scale * metrics_std[col],
-                    alpha=0.2,
-                )
+            metrics_std = metrics_std[top_runs]
 
-        self._add_label(plt.gca(), self.training_type, metric)
-        path = os.path.join("plots", "training_plots")
-        self.save_plot(fig, metric, path)
+        return metrics, metrics_std
 
     def plot_aggregated_bars(
         self,
@@ -260,36 +293,3 @@ class PlotMetrics(PlotBase):
         plt.tight_layout()
         path = os.path.join("plots", "bar_plots")
         self.save_plot(fig, metric, path)
-
-    def _select_top_runs(
-        self,
-        metric: str,
-        metrics: pd.DataFrame,
-        metrics_std: pd.DataFrame,
-        max_runs: int,
-    ):
-        if "loss" in metric:
-            top_values = metrics.min()
-            ascending_order = True
-        else:
-            m = next((fn for fn in self.metric_fns if fn.name == metric), None)
-            if m is None:
-                raise ValueError(f"No metric found for '{metric}'.")
-            if m.suffix == "max":
-                top_values = metrics.max()
-                ascending_order = False
-            else:
-                top_values = metrics.min()
-                ascending_order = True
-
-        top_runs = (
-            top_values.sort_values(ascending=ascending_order)
-            .head(max_runs)
-            .index
-        )
-
-        metrics = metrics[top_runs]
-        if metrics_std is not None:
-            metrics_std = metrics_std[top_runs]
-
-        return metrics, metrics_std
