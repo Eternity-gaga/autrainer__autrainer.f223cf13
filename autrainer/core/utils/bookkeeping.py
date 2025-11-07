@@ -294,6 +294,24 @@ class Bookkeeping:
         tracking_metric_fn: AbstractMetric,
         path: str = "",
     ) -> None:
+        os.makedirs(os.path.join(self.output_directory, path), exist_ok=True)
+
+        best_metrics["best_iteration"] = tracking_metric_fn.get_best_pos(
+            metrics[tracking_metric_fn.name]
+        )
+        for m in metrics:
+            if "loss" in m:
+                best_metrics[f"{m}_min"] = float(metrics[m].min())
+
+        for m in metric_fns:
+            best_metrics[m.name] = m.get_best(metrics[m.name])
+        with open(
+            os.path.join(self.output_directory, path, filename),
+            "w",
+            encoding="utf-8",
+        ) as f:
+            yaml.dump(best_metrics, f)
+        best_metrics = {}
         """Save the best results to disk.
 
         Args:
@@ -304,21 +322,3 @@ class Bookkeeping:
                 iteration from.
             path: Subdirectory to save the best results to. Defaults to "".
         """
-        best_metrics = {}
-        for m in metrics:
-            if "loss" in m:
-                best_metrics[f"{m}_min"] = float(metrics[m].min())
-
-        for m in metric_fns:
-            best_metrics[m.name] = m.get_best(metrics[m.name])
-
-        best_metrics["best_iteration"] = tracking_metric_fn.get_best_pos(
-            metrics[tracking_metric_fn.name]
-        )
-        os.makedirs(os.path.join(self.output_directory, path), exist_ok=True)
-        with open(
-            os.path.join(self.output_directory, path, filename),
-            "w",
-            encoding="utf-8",
-        ) as f:
-            yaml.dump(best_metrics, f)
