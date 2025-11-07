@@ -15,7 +15,7 @@ with warnings.catch_warnings():
     from speechbrain.lobes.features import Leaf as LeafSb
 
 
-class LEAFNet(AbstractModel):
+class LEAFNet():
     def __init__(
         self,
         output_dim: int,
