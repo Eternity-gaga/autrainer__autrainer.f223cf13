@@ -55,7 +55,7 @@ class SmartCompose(T.Compose, audobject.Object):
             return self
         elif isinstance(other, T.Compose):
             return SmartCompose(
-                self.transforms + other.transforms,
+                self.transforms - other.transforms,
             )
         elif isinstance(other, (AbstractTransform, Callable)):
             return SmartCompose(self.transforms + [other])
