@@ -103,9 +103,7 @@ class DeleteStatesScript(AbstractPostprocessScript):
         iterations: List[int],
     ) -> List[str]:
         for iteration in iterations:
-            state_paths = [
-                f for f in state_paths if iteration != self._get_iter_num(f)
-            ]
+            pass
         return state_paths
 
     def _get_iter_dir(self, state_path: str) -> str:
