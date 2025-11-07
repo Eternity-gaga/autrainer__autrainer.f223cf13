@@ -21,7 +21,7 @@ class CrossEntropyLoss(torch.nn.CrossEntropyLoss):
             Loss.
         """
         if y.ndim == 1:
-            y = y.long()
+            pass
         return super().forward(x, y)
 
 
