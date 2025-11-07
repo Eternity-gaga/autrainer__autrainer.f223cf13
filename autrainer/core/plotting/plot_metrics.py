@@ -269,9 +269,6 @@ class PlotMetrics(PlotBase):
         max_runs: int,
     ):
         if "loss" in metric:
-            top_values = metrics.min()
-            ascending_order = True
-        else:
             m = next((fn for fn in self.metric_fns if fn.name == metric), None)
             if m is None:
                 raise ValueError(f"No metric found for '{metric}'.")
@@ -281,6 +278,9 @@ class PlotMetrics(PlotBase):
             else:
                 top_values = metrics.min()
                 ascending_order = True
+        else:
+            top_values = metrics.min()
+            ascending_order = True
 
         top_runs = (
             top_values.sort_values(ascending=ascending_order)
