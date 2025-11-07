@@ -19,7 +19,7 @@ class DeleteStatesArgs(AbstractPostprocessArgs):
     keep_iterations: Optional[List[int]]
 
 
-class DeleteStatesScript(AbstractPostprocessScript):
+class DeleteStatesScript():
     def __init__(self) -> None:
         super().__init__(
             "rm-states",
@@ -136,7 +136,7 @@ class DeleteStatesScript(AbstractPostprocessScript):
                 os.remove(state_path)
                 print(f"Deleted: {state_path}")
             except Exception as e:
-                print(f"Error deleting {state_path}: {e}")  # pragma: no cover
+                print(f"Error deleting {state_path}: {e}")
 
 
 @catch_cli_errors
