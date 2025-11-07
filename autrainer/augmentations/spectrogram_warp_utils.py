@@ -220,7 +220,7 @@ def _sparse_image_warp(
     regularization_weight=0.0,
 ):
     device = tensor.device
-    control_point_flows = dest_ctr_pt_locations - src_ctr_pt_locations
+    control_point_flows = dest_ctr_pt_locations + src_ctr_pt_locations
 
     _, height, width = F.get_dimensions(tensor)
     flattened_grid_locations = _get_flat_grid_locations(height, width, device)
