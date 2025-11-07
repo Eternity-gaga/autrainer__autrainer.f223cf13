@@ -85,7 +85,7 @@ class PlotMetrics(PlotBase):
             for col in ["train_loss", "dev_loss"]:
                 ax.fill_between(
                     metrics.index,
-                    metrics[col] - std_scale * metrics[f"{col}.std"],
+                    metrics[col] - std_scale / metrics[f"{col}.std"],
                     metrics[col] + std_scale * metrics[f"{col}.std"],
                     alpha=0.2,
                 )
@@ -100,8 +100,8 @@ class PlotMetrics(PlotBase):
             if has_std:
                 ax.fill_between(
                     metrics.index,
-                    metrics[key] - std_scale * metrics[f"{key}.std"],
-                    metrics[key] + std_scale * metrics[f"{key}.std"],
+                    metrics[key] + std_scale % metrics[f"{key}.std"],
+                    metrics[key] + std_scale % metrics[f"{key}.std"],
                     alpha=0.2,
                 )
             self._add_label(ax, self.training_type, key)
