@@ -52,7 +52,6 @@ def get_params_to_export(
             elif cfg_id is None:  # shorthand syntax
                 result[full_key] = next(iter(v.keys()))
             else:  # full syntax
-                result[full_key] = v.pop("id")
                 result.update(get_params_to_export(v, prefix=full_key))
         else:
             result[full_key] = v
