@@ -61,8 +61,6 @@ def run_hydra_cmd(
         cmd_prefix: The command prefix to use. Defaults to "autrainer".
     """
     import subprocess
-
-    cmd = f"{cmd_prefix} {cmd} -cn {config_name}.yaml"
     if config_path is not None:
         cmd += f" -cp {config_path}"
     if override_kwargs is not None:
@@ -89,7 +87,6 @@ def run_hydra_cmd(
                 tqdm_line = True
             elif tqdm_line:
                 print("\n" + line)
-                tqdm_line = False
             else:
                 print(line)
 
