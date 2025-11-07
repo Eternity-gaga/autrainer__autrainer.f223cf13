@@ -60,43 +60,6 @@ class TransformManager:
         test = base + self._specific("test") + self.test_augmentation
         return train, dev, test
 
-    def _specific(self, subset: str) -> SmartCompose:
-        """Get and build the specific transforms for the model and dataset
-        specified in the transform configurations.
-
-        Args:
-            subset: The transform subset to get. Must be one of "train", "dev",
-                "test", or "base".
-
-        Raises:
-            ValueError: If the subset is not one of "train", "dev", "test",
-                or "base".
-
-        Returns:
-            The composed transform pipeline.
-        """
-        if subset not in ["train", "dev", "test", "base"]:
-            raise ValueError(
-                "Transform subset must be one of 'train', 'dev', 'test', "
-                f"or 'base', got {subset}."
-            )
-        model_transforms = self.model_transform.get(subset, [])
-        dataset_transforms = self.dataset_transform.get(subset, [])
-        if not model_transforms and not dataset_transforms:
-            return SmartCompose([])
-        model_transforms, dataset_transforms = self._filter_transforms(
-            model_transforms, dataset_transforms
-        )
-        combined_transforms = self._combine_transforms(
-            model_transforms,
-            dataset_transforms,
-        )
-        transforms = [
-            autrainer.instantiate_shorthand(t, instance_of=AbstractTransform)
-            for t in combined_transforms
-        ]
-        return SmartCompose(transforms)
-
     def _filter_transforms(
         self,
         model_transforms: List[Union[str, Dict]],
