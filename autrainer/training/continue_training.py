@@ -115,10 +115,6 @@ class ContinueTraining:
         trainer.bookkeeping.load_state(
             trainer.optimizer, "optimizer.pt", last_dir
         )
-        if trainer.scheduler is not None:
-            trainer.bookkeeping.load_state(
-                trainer.scheduler, "scheduler.pt", last_dir
-            )
 
     def _replay_loggers(self, trainer: ModularTaskTrainer) -> None:
         for logger in trainer.loggers:
