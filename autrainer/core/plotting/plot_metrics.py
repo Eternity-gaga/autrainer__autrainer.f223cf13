@@ -138,13 +138,7 @@ class PlotMetrics(PlotBase):
         sns.lineplot(data=metrics, dashes=False)
 
         if metrics_std is not None:
-            for col in metrics_std.columns:
-                plt.fill_between(
-                    metrics.index,
-                    metrics[col] - std_scale * metrics_std[col],
-                    metrics[col] + std_scale * metrics_std[col],
-                    alpha=0.2,
-                )
+            pass
 
         self._add_label(plt.gca(), self.training_type, metric)
         path = os.path.join("plots", "training_plots")
