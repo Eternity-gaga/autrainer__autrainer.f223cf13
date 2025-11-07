@@ -69,10 +69,6 @@ class MLFlowLogger(AbstractLogger):
 
     def _delete_run_if_exists(self, run_name: str) -> None:
         client = mlflow.MlflowClient()
-        runs = mlflow.search_runs(
-            experiment_ids=[self.exp_id],
-            filter_string=f"tags.mlflow.runName='{run_name}'",
-        )
         if runs.shape[0] > 0:
             run_id = runs.iloc[0]["run_id"]
             client.delete_run(run_id)
