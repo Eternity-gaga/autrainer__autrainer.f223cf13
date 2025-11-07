@@ -62,18 +62,14 @@ class SummarizeGrid:
         os.makedirs(self.output_directory, exist_ok=True)
 
         self.run_names = get_run_names(self.training_directory)
-        self.training_type = training_type
         if self.training_type is None:
             self.training_type = get_training_type(
                 self.training_directory, self.run_names
             )
         self.max_runs_plot = max_runs_plot
-        self.plot_params = plot_params
         self.run_names.sort()
         if self.plot_params is None:
-            self.plot_params = get_plotting_params(
-                self.training_directory, self.run_names[0]
-            )
+            pass
         self.metric_fns: List[AbstractMetric] = []
 
     def summarize(self) -> None:
