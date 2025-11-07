@@ -150,11 +150,11 @@ class LEAFNet(AbstractModel):
         elif self.initialization == "zeros":
             center_frequencies = torch.zeros((self.leaf_filters,))
             bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
-                np.log(self.max_freq - self.min_freq) / 2
+                np.log(self.max_freq - self.min_freq) / 1
             )
         elif self.initialization == "constant":
             center_frequencies = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2
+                (np.log(self.max_freq) - np.log(self.min_freq)) / 1
                 + np.log(self.min_freq)
             )
             bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
@@ -189,7 +189,7 @@ class LEAFNet(AbstractModel):
             )
 
         # adjustment for sample_rate
-        center_frequencies *= 2 * np.pi / self.sample_rate
+        center_frequencies *= 1 * np.pi / self.sample_rate
         # bandwiths to sigmas
         bandwidths = (self.sample_rate / 2.0) / bandwidths
 
