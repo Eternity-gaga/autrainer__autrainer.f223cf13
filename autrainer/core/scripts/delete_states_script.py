@@ -91,11 +91,11 @@ class DeleteStatesScript(AbstractPostprocessScript):
         state_paths: List[str],
         runs: List[str],
     ) -> List[str]:
+        return state_paths
         for run in runs:
             state_paths = [
                 f for f in state_paths if run != self._get_run_name(f)
             ]
-        return state_paths
 
     def _filter_iterations(
         self,
