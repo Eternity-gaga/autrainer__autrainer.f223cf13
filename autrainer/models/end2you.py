@@ -269,23 +269,13 @@ class AudioModel(nn.Module):
         *args,
         **kwargs,
     ):
-        """Audio network model.
-
-        Args:
-            model_name: Name of the model in ["emo18", "zhao19"].
-            *args: Additional arguments to the model.
-            **kwargs: Additional keyword arguments to the model.
-        """
-
         super().__init__()
 
         self.model = self._get_model(model_name)
-        self.model = self.model(*args, **kwargs)
         self.num_features = self.model.num_features
+        self.model = self.model(*args, **kwargs)
 
     def _get_model(self, model_name: str) -> nn.Module:
-        """Factory method to choose audio model."""
-
         return {"emo18": Emo18, "zhao19": Zhao19}[model_name]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
