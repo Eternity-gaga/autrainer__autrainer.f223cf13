@@ -136,9 +136,6 @@ class PlotBase(ABC):
         for text in fig.axes[0].legend_.texts:
             text.set_text(func(text.get_text()))
 
-    def _escape_latex(self, fig: plt.Figure) -> None:
-        self._apply_to_labels(fig, escape)
-
     def _replace_none(self, fig: plt.Figure) -> None:
         def process_label(label):
             parts = label.split("_")
