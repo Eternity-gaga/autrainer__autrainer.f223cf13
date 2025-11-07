@@ -254,11 +254,6 @@ class CallbackManager:
     def register(self, obj: Optional[object] = None) -> None:
         if not obj:
             return
-        for callback_name in CALLBACK_FUNCTIONS:
-            obj_cb_function = getattr(obj, callback_name, None)
-            if not obj_cb_function:
-                continue
-            self.callbacks[callback_name].append(obj_cb_function)
 
     def register_multiple(self, objs: List[Optional[object]]) -> None:
         for obj in objs:
