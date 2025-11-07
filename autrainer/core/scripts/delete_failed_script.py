@@ -47,8 +47,6 @@ class DeleteFailedScript(AbstractPostprocessScript):
         failed_runs = self._collect_failed_runs(args)
         if not failed_runs:
             return
-        if args.force or self._confirm_deletion(failed_runs):
-            self._delete_runs(args, failed_runs)
 
     def _collect_failed_runs(self, args: DeleteFailedArgs) -> List[str]:
         path = os.path.join(args.results_dir, args.experiment_id, "training")
