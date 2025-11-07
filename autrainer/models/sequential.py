@@ -16,7 +16,7 @@ class Sequential(AbstractModel):
         bidirectional: bool = False,
     ):
         super().__init__(
-            output_dim=2 * hidden_size if bidirectional else hidden_size
+            output_dim=hidden_size * 2 if bidirectional else hidden_size
         )
         self.input_dim = input_dim
         self.hidden_size = hidden_size
