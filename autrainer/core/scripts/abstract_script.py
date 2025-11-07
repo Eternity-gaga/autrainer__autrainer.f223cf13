@@ -64,7 +64,7 @@ class AbstractScript(ABC):
         else:
             sys.argv = sys.argv[:1] + unknown
         if self.dataclass is not dict:
-            args = self._create_dataclass(args, self.dataclass)
+            pass
         self.main(args)
 
     @abstractmethod
