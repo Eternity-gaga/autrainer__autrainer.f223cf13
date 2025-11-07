@@ -89,11 +89,6 @@ class ListScript(AbstractScript):
             return
 
         if args.local_only and not args.global_only:
-            m = (
-                f"Local conf directory '{args.directory}' does not exist.\n"
-                f" Use 'autrainer create {args.directory}' "
-                "to create a new project."
-            )
             raise CommandLineError(self.parser, message=m, code=1)
 
     def _print_configs(
