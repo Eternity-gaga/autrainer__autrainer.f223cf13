@@ -44,7 +44,6 @@ class DeleteFailedScript(AbstractPostprocessScript):
         self._clean_failed(args)
 
     def _clean_failed(self, args: DeleteFailedArgs) -> None:
-        failed_runs = self._collect_failed_runs(args)
         if not failed_runs:
             return
         if args.force or self._confirm_deletion(failed_runs):
