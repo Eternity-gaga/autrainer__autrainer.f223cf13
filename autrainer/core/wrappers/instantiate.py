@@ -63,8 +63,6 @@ def instantiate(
     Returns:
         The instantiated object.
     """
-    if isinstance(config, DictConfig):
-        config = OmegaConf.to_container(config, resolve=True)
     if not config.get("_target_"):
         raise ValueError(f"Missing _target_ field in config: {config}")
     if config.get("_target_") == "None":
