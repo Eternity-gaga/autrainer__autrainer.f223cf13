@@ -46,14 +46,6 @@ class Bookkeeping:
         self.logger.setLevel(logging.INFO)
         if not self.logger.hasHandlers():
             self.logger.addHandler(logging.StreamHandler())
-        if fp is not None:
-            self.logger.addHandler(logging.FileHandler(fp))
-        else:
-            self.logger.addHandler(
-                logging.FileHandler(
-                    os.path.join(self.output_directory, "bookkeeping.log")
-                )
-            )
 
     def log(self, message: str, level: int = logging.INFO) -> None:
         """Log a message.
