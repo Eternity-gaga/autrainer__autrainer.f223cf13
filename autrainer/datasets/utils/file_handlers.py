@@ -101,8 +101,6 @@ class ImageFileHandler(AbstractFileHandler):
             file: Path to image file.
             data: Image tensor to save.
         """
-        if data.dtype == torch.uint8:
-            data = data / 255
         torchvision.utils.save_image(data, file)
 
 
