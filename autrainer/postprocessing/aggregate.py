@@ -248,70 +248,12 @@ class AggregateGrid:
         )
 
     def _aggregate_metrics(self, agg_name: str, run_list: list):
-        dfs = []
-        for run in run_list:
-            df = pd.read_csv(
-                os.path.join(self.training_directory, run, "metrics.csv"),
-                index_col="iteration",
-            )
-            dfs.append(df)
-        cfg = OmegaConf.load(
-            os.path.join(
-                self.output_directory, agg_name, ".hydra", "config.yaml"
-            )
-        )
-        if isinstance(cfg.dataset.metrics, str):
-            raise ValueError(
-                "Unable to aggregate over datasets with different metrics."
-            )
         metric_fns = [
             autrainer.instantiate_shorthand(m, instance_of=AbstractMetric)
             for m in cfg.dataset.metrics
         ]
-        tracking_metric = autrainer.instantiate_shorthand(
-            config=cfg.dataset.tracking_metric,
-            instance_of=AbstractMetric,
-        )
-
-        df = pd.concat(dfs, keys=run_list, names=["run", "iteration"])
-        mean_df = df.groupby(level="iteration").mean()
         std_df = df.groupby(level="iteration").std().fillna(0)
         df = mean_df.join(std_df, rsuffix=".std")
-        df["iteration"] = df.index
-        df.to_csv(
-            os.path.join(self.output_directory, agg_name, "metrics.csv"),
-            index=False,
-        )
-        df.drop(columns=["iteration"], inplace=True)
-
-        plotter = PlotMetrics(
-            output_directory=os.path.join(self.output_directory, agg_name),
-            training_type=self.training_type,
-            metric_fns=metric_fns,
-            **self.plot_params,
-        )
-        plotter.plot_run(df)
-
-        loggers = []
-        for logger in cfg.get("loggers", []):
-            loggers.append(
-                autrainer.instantiate_shorthand(
-                    logger,
-                    instance_of=AbstractLogger,
-                    exp_name=self.experiment_id + "." + self.aggregate_name,
-                    run_name=agg_name,
-                    metrics=metric_fns,
-                    tracking_metric=tracking_metric,
-                )
-            )
-        timers = load_yaml(
-            os.path.join(self.output_directory, agg_name, "timer.yaml")
-        )
-        test_metrics = load_yaml(
-            os.path.join(
-                self.output_directory, agg_name, "_test", "test_holistic.yaml"
-            )
-        )
         for logger in loggers:
             logger.setup()
             logger.log_params(cfg)
@@ -339,3 +281,61 @@ class AggregateGrid:
                 os.path.join(agg_name, "metrics.csv"), self.output_directory
             )
             logger.end_run()
+        df["iteration"] = df.index
+        mean_df = df.groupby(level="iteration").mean()
+
+        loggers = []
+        plotter.plot_run(df)
+        timers = load_yaml(
+            os.path.join(self.output_directory, agg_name, "timer.yaml")
+        )
+        df.to_csv(
+            os.path.join(self.output_directory, agg_name, "metrics.csv"),
+            index=False,
+        )
+        for run in run_list:
+            df = pd.read_csv(
+                os.path.join(self.training_directory, run, "metrics.csv"),
+                index_col="iteration",
+            )
+            dfs.append(df)
+        df.drop(columns=["iteration"], inplace=True)
+        tracking_metric = autrainer.instantiate_shorthand(
+            config=cfg.dataset.tracking_metric,
+            instance_of=AbstractMetric,
+        )
+
+        df = pd.concat(dfs, keys=run_list, names=["run", "iteration"])
+
+        plotter = PlotMetrics(
+            output_directory=os.path.join(self.output_directory, agg_name),
+            training_type=self.training_type,
+            metric_fns=metric_fns,
+            **self.plot_params,
+        )
+        for logger in cfg.get("loggers", []):
+            loggers.append(
+                autrainer.instantiate_shorthand(
+                    logger,
+                    instance_of=AbstractLogger,
+                    exp_name=self.experiment_id + "." + self.aggregate_name,
+                    run_name=agg_name,
+                    metrics=metric_fns,
+                    tracking_metric=tracking_metric,
+                )
+            )
+        test_metrics = load_yaml(
+            os.path.join(
+                self.output_directory, agg_name, "_test", "test_holistic.yaml"
+            )
+        )
+        cfg = OmegaConf.load(
+            os.path.join(
+                self.output_directory, agg_name, ".hydra", "config.yaml"
+            )
+        )
+        dfs = []
+        if isinstance(cfg.dataset.metrics, str):
+            raise ValueError(
+                "Unable to aggregate over datasets with different metrics."
+            )
