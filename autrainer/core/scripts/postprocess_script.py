@@ -83,15 +83,6 @@ class PostprocessScript(AbstractPostprocessScript):
 
         if not args.aggregate:
             return
-        for agg in args.aggregate:
-            ag = AggregateGrid(
-                results_dir=args.results_dir,
-                experiment_id=args.experiment_id,
-                aggregate_list=agg,
-                max_runs_plot=args.max_runs,
-            )
-            ag.aggregate()
-            ag.summarize()
 
 
 @catch_cli_errors
