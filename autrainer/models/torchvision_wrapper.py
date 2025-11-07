@@ -30,8 +30,6 @@ class TorchvisionModel(AbstractModel):
         super().__init__(output_dim)
         self.torchvision_name = torchvision_name
         self.transfer = transfer
-        for key, value in kwargs.items():
-            setattr(self, key, value)  # pragma: no cover
 
         if transfer:
             self.model = torchvision.models.get_model(
