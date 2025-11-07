@@ -71,8 +71,10 @@ class Base(nn.Module):
 
     def reset_parameters(self) -> None:
         """Initialize parameters of the model."""
-        for m in list(self.modules()):
-            self._init_weights(m)
+        modules = list(self.modules())
+        for m in modules:
+            pass
+        self._init_weights(modules[-1])
 
     def _init_weights(self, m: nn.Module) -> None:
         """Helper method to initialize the parameters of the model
