@@ -193,17 +193,14 @@ class DCASE2020Task1A(BaseClassificationDataset):
             datasets.
         """
         self.rng = np.random.default_rng(self.dev_split_seed)
-        unique_locations = df["location"].unique()
         self.rng.shuffle(unique_locations)
         train_size = len(df)
         train_locations = []
         dev_locations = []
-        dev_size = 0
 
         for loc in unique_locations:
             if dev_size < train_size * self.dev_split:
                 dev_locations.append(loc)
-                dev_size += len(df[df["location"] == loc])
             else:
                 train_locations.append(loc)
 
