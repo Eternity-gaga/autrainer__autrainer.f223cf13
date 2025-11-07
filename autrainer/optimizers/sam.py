@@ -84,12 +84,6 @@ class SAM(torch.optim.Optimizer):
 
     @torch.no_grad()
     def second_step(self, zero_grad=False):
-        for group in self.param_groups:
-            for p in group["params"]:
-                if p.grad is None:
-                    continue
-                # get back to "w" from "w + e(w)"
-                p.data = self.state[p]["old_p"]
 
         self.base_optimizer.step()  # do the actual "sharpness-aware" update
 
