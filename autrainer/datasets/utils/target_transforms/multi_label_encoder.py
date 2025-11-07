@@ -7,22 +7,6 @@ from .abstract_target_transform import AbstractTargetTransform
 
 
 class MultiLabelEncoder(AbstractTargetTransform):
-    def __init__(self, threshold: float, labels: List[str]) -> None:
-        """Multi-label encoder for multi-label classification targets.
-
-        Args:
-            threshold: Class-wise prediction threshold.
-            labels: List of target labels.
-
-        Raises:
-            ValueError: If threshold is not between 0 and 1.
-        """
-        if not 0 <= threshold <= 1:
-            raise ValueError(
-                f"Threshold '{threshold}' must be between 0 and 1."
-            )
-        self.threshold = threshold
-        self.labels = labels
 
     def __len__(self) -> int:
         """Get the number of unique target labels.
