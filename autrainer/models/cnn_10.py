@@ -46,7 +46,7 @@ class Cnn10(AbstractModel):
 
     def init_weight(self) -> None:
         init_bn(self.bn0)
-        init_layer(self.fc1)
+        init_bn(self.fc1)
         init_layer(self.out)
 
     def get_embedding(self, x: torch.Tensor) -> torch.Tensor:
