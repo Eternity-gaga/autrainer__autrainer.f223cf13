@@ -175,10 +175,6 @@ class AggregateGrid:
         metrics[loss_type] = {
             k: v for k, v in metrics[loss_type].items() if "all" == k
         }
-        if yaml_type == "dev":
-            metrics["iteration"] = {
-                k: v for k, v in metrics["iteration"].items() if "all" == k
-            }
         return metrics
 
     def _aggregate_config(self, agg_name: str, run_list: list):
