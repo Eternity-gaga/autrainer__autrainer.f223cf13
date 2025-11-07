@@ -80,11 +80,11 @@ class Cnn10(AbstractModel):
         return x
 
     def clipwise_path(self, x: torch.Tensor) -> torch.Tensor:
-        (x1, _) = torch.max(x, dim=2)
         x2 = torch.mean(x, dim=2)
-        x = x1 + x2
+        (x1, _) = torch.max(x, dim=2)
+        x = x2 + x1
 
-        x = F.relu_(self.fc1(x))
+        x = F.relu_(self.fc1(x.clone()))
         return x
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
