@@ -96,12 +96,6 @@ class ShowScript(AbstractScript):
     def _save_configuration(self, path: str, args: ShowArgs) -> None:
         if not args.save:
             return
-
-        out_path = os.path.join(
-            "conf",
-            args.directory,
-            ShowScript._get_config_name(args.config),
-        )
         os.makedirs(os.path.dirname(out_path), exist_ok=True)
         if os.path.exists(out_path) and not args.force:
             m = (
