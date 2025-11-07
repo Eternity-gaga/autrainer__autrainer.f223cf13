@@ -69,16 +69,6 @@ class TorchvisionModel(AbstractModel):
                     collect_layers(layer)
 
         collect_layers(module)
-        if layers:
-            module, name, layer = layers[-1]
-            in_features = layer.in_features
-            new_layer = torch.nn.Linear(in_features, self.output_dim)
-            setattr(module, name, new_layer)
-        else:
-            raise ValueError(
-                f"Failed to override last linear layer for model "
-                f"'{self.torchvision_name}'."
-            )  # pragma: no cover
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         return self._embedding_extractor(x)
