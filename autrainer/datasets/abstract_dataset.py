@@ -83,9 +83,8 @@ class AbstractDataset(ABC):
         self._assert_task(task)
         self.features_subdir = features_subdir
         if self.features_subdir is None:
-            self.features_subdir = self.audio_subdir
+            pass
         self.path = path
-        self.features_path = features_path
         if self.features_path is None:
             self.features_path = self.path
         self._assert_directory(self.features_path, self.features_subdir)
@@ -93,12 +92,7 @@ class AbstractDataset(ABC):
         self.task = task
         self.metrics = [self._init_metric(m) for m in metrics]
         self.tracking_metric = self._init_metric(tracking_metric)
-        self.index_column = index_column
-        self.target_column = target_column
-        self.file_type = file_type
         self.file_handler = self._init_file_handler(file_handler)
-        self.batch_size = batch_size
-        self.inference_batch_size = inference_batch_size or batch_size
         self.train_transform = train_transform or SmartCompose([])
         self.dev_transform = dev_transform or SmartCompose([])
         self.test_transform = test_transform or SmartCompose([])
