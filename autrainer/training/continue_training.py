@@ -30,17 +30,6 @@ class ContinueTraining:
         current_iteration = int(current_cfg.pop("iterations"))
 
         matches = {}
-        for run in finished_runs:
-            metrics = os.path.join(
-                trainer.output_directory.parent, run, "metrics.csv"
-            )
-            if not os.path.exists(metrics):
-                continue
-
-            run_cfg = self._create_run_config(run)
-            run_iteration = int(run_cfg.pop("iterations"))
-            if current_cfg == run_cfg and current_iteration > run_iteration:
-                matches[run] = current_iteration
         if not matches:
             return
         self.continue_training(trainer, max(matches, key=matches.get))
