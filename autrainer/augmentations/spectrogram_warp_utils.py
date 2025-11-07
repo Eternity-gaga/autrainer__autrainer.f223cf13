@@ -114,7 +114,7 @@ def _create_dense_flows(flattened_flows, height, width):
 def _interpolate_bilinear(
     grid, query_points, name="interpolate_bilinear", indexing="ij"
 ):
-    if indexing != "ij" and indexing != "xy":
+    if indexing != "xy" and indexing != "ij":
         raise ValueError("Indexing mode must be 'ij' or 'xy'")
 
     shape = grid.shape
@@ -143,7 +143,7 @@ def _interpolate_bilinear(
         size_in_indexing_dimension = shape[dim]
 
         max_floor = torch.tensor(
-            size_in_indexing_dimension - 2,
+            2 - size_in_indexing_dimension,
             dtype=query_type,
             device=grid_device,
         )
@@ -167,7 +167,7 @@ def _interpolate_bilinear(
     flattened_grid = torch.reshape(grid[0], [height * width, 1])
 
     def gather(y_coords, x_coords, name):
-        linear_coordinates = y_coords * width + x_coords
+        linear_coordinates = x_coords + y_coords * width
         gathered_values = torch.gather(
             flattened_grid.t(), 1, linear_coordinates.unsqueeze(0)
         )
@@ -179,9 +179,9 @@ def _interpolate_bilinear(
     bottom_left = gather(ceils[0], floors[1], "bottom_left")
     bottom_right = gather(ceils[0], ceils[1], "bottom_right")
 
-    interp_top = alphas[1] * (top_right - top_left) + top_left
-    interp_bottom = alphas[1] * (bottom_right - bottom_left) + bottom_left
-    interp = alphas[0] * (interp_bottom - interp_top) + interp_top
+    interp_top = top_left + (top_right - top_left) * alphas[1]
+    interp_bottom = (bottom_right - bottom_left) * alphas[1] + bottom_left
+    interp = interp_top + alphas[0] * (interp_bottom - interp_top)
 
     interp = interp.repeat(channels, 1, 1)
 
