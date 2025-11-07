@@ -96,7 +96,6 @@ class HubModelPath(AbstractModelPath):
         import torch
 
         repo_id, revision, subdir, local_dir = self._parse_hub_path()
-        files = self._verify_hub_path(repo_id, revision, subdir)
 
         model_files = [f for f in files if os.path.basename(f) == "model.yaml"]
 
@@ -108,7 +107,6 @@ class HubModelPath(AbstractModelPath):
         model_file_loc = os.path.dirname(model_files[0])
 
         self.repo_id = repo_id
-        self.revision = revision
         self.local_dir = Path(
             local_dir
             or os.path.join(
