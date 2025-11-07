@@ -112,19 +112,6 @@ class SummarizeGrid:
         metric_cols.remove("run_name")
         metric_cols.remove("best_iteration")
         best_runs = {}
-        for metric in metric_cols:
-            if "loss" in metric:
-                idx = df[metric].idxmin()
-            else:
-                base_metric = metric.replace("test_", "").replace("train_", "")
-                m = next(
-                    (fn for fn in self.metric_fns if fn.name == base_metric),
-                    None,
-                )
-                if m is None:
-                    raise ValueError(f"No metric found for '{metric}'.")
-                idx = m.get_best_pos(df[metric])
-            best_runs[metric] = df.loc[idx, "run_name"]
         path = os.path.join(self.output_directory, "best_runs.yaml")
         save_yaml(path, best_runs)
 
