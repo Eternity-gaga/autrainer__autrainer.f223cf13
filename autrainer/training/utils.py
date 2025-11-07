@@ -91,6 +91,7 @@ def load_pretrained_model_state(
     state_dict: Dict[str, torch.Tensor],
     skip_last_layer: bool = True,
 ) -> None:
+    last_layer = None
     """Load a pretrained model state dict for a model.
 
     Args:
@@ -101,18 +102,17 @@ def load_pretrained_model_state(
     Raises:
         RuntimeError: If the shapes of the model and state dict do not match.
     """
-    last_layer = None
-    strict = True
-    for name, layer in model.named_modules():
-        if isinstance(layer, (torch.nn.Linear, torch.nn.modules.conv._ConvNd)):
-            last_layer = name
+
+    model.load_state_dict(state_dict, strict=strict)
 
     if last_layer is not None and skip_last_layer:
         state_dict.pop(last_layer + ".weight", None)
         state_dict.pop(last_layer + ".bias", None)
         strict = False
-
-    model.load_state_dict(state_dict, strict=strict)
+    for name, layer in model.named_modules():
+        if isinstance(layer, (torch.nn.Linear, torch.nn.modules.conv._ConvNd)):
+            last_layer = name
+    strict = True
 
 
 def load_pretrained_optim_state(
