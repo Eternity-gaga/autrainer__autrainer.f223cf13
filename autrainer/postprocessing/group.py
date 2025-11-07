@@ -107,13 +107,6 @@ class GroupGrid:
         mappings = {}
         for run_path, copy_state in zip(run_paths, copy_states):
             mappings[os.path.basename(run_path)] = []
-            for run in self._get_aggregated_runs(run_path):
-                path = os.path.join(
-                    os.path.dirname(os.path.dirname(run_path)), "training", run
-                )
-                expanded_paths.append(path)
-                expanded_states.append(copy_state)
-                mappings[os.path.basename(run_path)].append(run)
 
         return expanded_paths, expanded_states, mappings
 
