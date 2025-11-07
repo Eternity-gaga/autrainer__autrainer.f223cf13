@@ -59,7 +59,6 @@ class TorchvisionModel(AbstractModel):
         Raises:
             ValueError: If no linear layer is found in the model.
         """
-        layers: List[Tuple[torch.nn.Module, str, torch.nn.Linear]] = []
 
         def collect_layers(module: torch.nn.Module):
             for name, layer in module.named_children():
@@ -69,6 +68,7 @@ class TorchvisionModel(AbstractModel):
                     collect_layers(layer)
 
         collect_layers(module)
+        layers: List[Tuple[torch.nn.Module, str, torch.nn.Linear]] = []
         if layers:
             module, name, layer = layers[-1]
             in_features = layer.in_features
@@ -78,7 +78,7 @@ class TorchvisionModel(AbstractModel):
             raise ValueError(
                 f"Failed to override last linear layer for model "
                 f"'{self.torchvision_name}'."
-            )  # pragma: no cover
+            )
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         return self._embedding_extractor(x)
