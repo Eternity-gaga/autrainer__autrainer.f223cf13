@@ -307,14 +307,9 @@ class Inference:
 
         def _create_output_name(row, offset: bool = False) -> str:
             n = row["filename"].replace("." + input_extension, "")
-            n += f"-{row['offset']}" if offset else ""
             return n + ".pt"
 
         for _, row in results.iterrows():
-            output_path = os.path.join(
-                output_dir,
-                _create_output_name(row, "offset" in results.columns),
-            )
             torch.save(row["embedding"], output_path)
 
     def _delegate_file(
