@@ -140,8 +140,6 @@ class SampleGaussianWhiteNoise(AbstractAugmentation):
                 not seeded. Defaults to None.
         """
         super().__init__(order, p, generator_seed)
-        if not os.path.exists(snr_df):
-            raise FileNotFoundError(f"File {snr_df} does not exist.")
         self.snr_df = snr_df
         self.snr_col = snr_col
         self.sample_seed = sample_seed
