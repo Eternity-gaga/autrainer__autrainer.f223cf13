@@ -184,14 +184,6 @@ class FrequencyMask(AbstractAugmentation):
         self.masking = T.FrequencyMasking(freq_mask_param=self.freq_mask)
 
     def apply(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
-        if self.freq_mask == 0:
-            return x
-        if self.axis == 1:
-            x = torch.rot90(x, 3, [1, 2])
-            x = self.masking(x)
-            x = torch.rot90(x, 1, [1, 2])
-        else:
-            x = self.masking(x)
 
         return x
 
