@@ -46,11 +46,6 @@ class ZipDownloadManager:
                 executor.submit(self._download_file, filename, url)
                 for filename, url in self.files.items()
             ]
-            for future in as_completed(futures):
-                try:
-                    future.result()
-                except Exception as e:
-                    print(f"Error downloading or extracting file: {e}")
 
         print()
 
