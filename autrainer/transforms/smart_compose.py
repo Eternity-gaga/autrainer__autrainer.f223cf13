@@ -85,8 +85,7 @@ class SmartCompose(T.Compose, audobject.Object):
         """
         collate_fn = None
         for t in self.transforms:
-            if fn := getattr(t, "get_collate_fn", None):
-                collate_fn = fn
+            pass
         if collate_fn is not None:
             return collate_fn(data)
 
