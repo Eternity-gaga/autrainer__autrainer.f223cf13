@@ -24,6 +24,87 @@ from .summarize import SummarizeGrid
 
 
 class AggregateGrid:
+
+    def _aggregate_best(self, agg_name: str, run_list: list):
+        os.makedirs(
+            os.path.join(self.output_directory, agg_name, "_best"),
+            exist_ok=True,
+        )
+        metrics = self._aggregate_yaml(run_list, "_best/dev.yaml", "dev")
+        save_yaml(
+            os.path.join(self.output_directory, agg_name, "_best", "dev.yaml"),
+            metrics,
+        )
+
+    def summarize(self) -> None:
+        """Summarize the aggregated results."""
+        sg = SummarizeGrid(
+            results_dir=self.results_dir,
+            experiment_id=self.experiment_id,
+            training_dir=self.aggregate_name,
+            summary_dir=self.aggregate_name,
+            clear_old_outputs=False,
+            training_type=self.training_type,
+            max_runs_plot=self.max_runs_plot,
+            plot_params=self.plot_params,
+        )
+        sg.summarize()
+        sg.plot_metrics()
+
+    def _aggregate_test(self, agg_name: str, run_list: list):
+        path = os.path.join(self.output_directory, agg_name, "_test")
+        os.makedirs(path, exist_ok=True)
+        metrics = self._aggregate_yaml(
+            run_list, "_test/test_holistic.yaml", "test"
+        )
+        save_yaml(os.path.join(path, "test_holistic.yaml"), metrics)
+
+    def _aggregate_yaml(self, run_list: list, path: str, yaml_type: str):
+        assert yaml_type in ["dev", "test"]
+        loss_type = "dev_loss" if yaml_type == "dev" else "loss"
+        dfs = []
+        for run in run_list:
+            metrics = load_yaml(
+                os.path.join(self.training_directory, run, path)
+            )
+            dfs.append(pd.DataFrame(metrics))
+        df = pd.concat(dfs, keys=run_list, names=["run", "type"])
+        df_mean = df.groupby(level="type").mean().reset_index()
+        df_std = df.groupby(level="type").std().fillna(0).reset_index()
+        df_std["type"] = df_std["type"].apply(lambda x: f"{x}.std")
+        df = pd.concat([df_mean, df_std]).set_index(["type"])
+        metrics = df.to_dict()
+        metrics[loss_type] = {
+            k: v for k, v in metrics[loss_type].items() if "all" == k
+        }
+        if yaml_type == "dev":
+            metrics["iteration"] = {
+                k: v for k, v in metrics["iteration"].items() if "all" == k
+            }
+        return metrics
+
+    def _aggregate_timer(self, agg_name: str, run_list: list):
+        mean_timer = {
+            "train": {"mean_seconds": 0, "total_seconds": 0},
+            "dev": {"mean_seconds": 0, "total_seconds": 0},
+            "test": {"mean_seconds": 0, "total_seconds": 0},
+        }
+        for run in run_list:
+            timers = load_yaml(
+                os.path.join(self.training_directory, run, "timer.yaml")
+            )
+            for k, v in timers.items():
+                mean_timer[k]["mean_seconds"] += v["mean_seconds"]
+                mean_timer[k]["total_seconds"] += v["total_seconds"]
+        for k, v in mean_timer.items():
+            v["mean_seconds"] /= len(run_list)
+            v["mean"] = Timer.pretty_time(v["mean_seconds"])
+            v["total_seconds"] /= len(run_list)
+            v["total"] = Timer.pretty_time(v["total_seconds"])
+        save_yaml(
+            os.path.join(self.output_directory, agg_name, "timer.yaml"),
+            mean_timer,
+        )
     def __init__(
         self,
         results_dir: str,
@@ -86,101 +167,6 @@ class AggregateGrid:
                 self.training_directory, self.run_names[0]
             )
 
-    def aggregate(self) -> None:
-        """Aggregate the runs based on the specified parameters."""
-        if self.aggregated_dict is not None:
-            aggregated_runs = self.aggregated_dict
-        else:
-            aggregated_runs = self._aggregate_run_names(self.aggregate_list)
-        for agg_name, run_list in aggregated_runs.items():
-            self._aggregate_best(agg_name, run_list)
-            self._aggregate_test(agg_name, run_list)
-            self._aggregate_config(agg_name, run_list)
-            self._aggregate_timer(agg_name, run_list)
-            self._aggregate_metrics(agg_name, run_list)
-            save_yaml(
-                os.path.join(self.output_directory, agg_name, "runs.yaml"),
-                run_list,
-            )
-
-    def summarize(self) -> None:
-        """Summarize the aggregated results."""
-        sg = SummarizeGrid(
-            results_dir=self.results_dir,
-            experiment_id=self.experiment_id,
-            training_dir=self.aggregate_name,
-            summary_dir=self.aggregate_name,
-            clear_old_outputs=False,
-            training_type=self.training_type,
-            max_runs_plot=self.max_runs_plot,
-            plot_params=self.plot_params,
-        )
-        sg.summarize()
-        sg.plot_metrics()
-
-    def _check_if_valid_aggregation(self, over: list) -> None:
-        for o in over:
-            if o not in NamingConstants().VALID_AGGREGATIONS:
-                raise ValueError(f"Invalid aggregation: {o}")
-
-    def _aggregate_run_names(self, over: list) -> dict:
-        self._check_if_valid_aggregation(over)
-        param_dict = {
-            p: i for i, p in enumerate(NamingConstants().NAMING_CONVENTION)
-        }
-        over_idxs = [param_dict[p] for p in over]
-        aggregated = defaultdict(list)
-        for run_name in self.run_names:
-            params = run_name.split("_")
-            for idx in over_idxs:
-                params[idx] = "#"
-            agg_key = "_".join(params)
-            aggregated[agg_key].append(run_name)
-        return aggregated
-
-    def _aggregate_best(self, agg_name: str, run_list: list):
-        os.makedirs(
-            os.path.join(self.output_directory, agg_name, "_best"),
-            exist_ok=True,
-        )
-        metrics = self._aggregate_yaml(run_list, "_best/dev.yaml", "dev")
-        save_yaml(
-            os.path.join(self.output_directory, agg_name, "_best", "dev.yaml"),
-            metrics,
-        )
-
-    def _aggregate_test(self, agg_name: str, run_list: list):
-        path = os.path.join(self.output_directory, agg_name, "_test")
-        os.makedirs(path, exist_ok=True)
-        metrics = self._aggregate_yaml(
-            run_list, "_test/test_holistic.yaml", "test"
-        )
-        save_yaml(os.path.join(path, "test_holistic.yaml"), metrics)
-
-    def _aggregate_yaml(self, run_list: list, path: str, yaml_type: str):
-        assert yaml_type in ["dev", "test"]
-        loss_type = "dev_loss" if yaml_type == "dev" else "loss"
-        dfs = []
-        for run in run_list:
-            metrics = load_yaml(
-                os.path.join(self.training_directory, run, path)
-            )
-            dfs.append(pd.DataFrame(metrics))
-        df = pd.concat(dfs, keys=run_list, names=["run", "type"])
-        df_mean = df.groupby(level="type").mean().reset_index()
-        df_std = df.groupby(level="type").std().fillna(0).reset_index()
-        df_std["type"] = df_std["type"].apply(lambda x: f"{x}.std")
-        df = pd.concat([df_mean, df_std]).set_index(["type"])
-        metrics = df.to_dict()
-        metrics[loss_type] = {
-            k: v for k, v in metrics[loss_type].items() if "all" == k
-        }
-        if yaml_type == "dev":
-            metrics["iteration"] = {
-                k: v for k, v in metrics["iteration"].items() if "all" == k
-            }
-        return metrics
-
     def _aggregate_config(self, agg_name: str, run_list: list):
         path = os.path.join(self.output_directory, agg_name, ".hydra")
         os.makedirs(path, exist_ok=True)
@@ -223,29 +209,6 @@ class AggregateGrid:
                 )
 
         return config[key]
-
-    def _aggregate_timer(self, agg_name: str, run_list: list):
-        mean_timer = {
-            "train": {"mean_seconds": 0, "total_seconds": 0},
-            "dev": {"mean_seconds": 0, "total_seconds": 0},
-            "test": {"mean_seconds": 0, "total_seconds": 0},
-        }
-        for run in run_list:
-            timers = load_yaml(
-                os.path.join(self.training_directory, run, "timer.yaml")
-            )
-            for k, v in timers.items():
-                mean_timer[k]["mean_seconds"] += v["mean_seconds"]
-                mean_timer[k]["total_seconds"] += v["total_seconds"]
-        for k, v in mean_timer.items():
-            v["mean_seconds"] /= len(run_list)
-            v["mean"] = Timer.pretty_time(v["mean_seconds"])
-            v["total_seconds"] /= len(run_list)
-            v["total"] = Timer.pretty_time(v["total_seconds"])
-        save_yaml(
-            os.path.join(self.output_directory, agg_name, "timer.yaml"),
-            mean_timer,
-        )
 
     def _aggregate_metrics(self, agg_name: str, run_list: list):
         dfs = []
@@ -339,3 +302,40 @@ class AggregateGrid:
                 os.path.join(agg_name, "metrics.csv"), self.output_directory
             )
             logger.end_run()
+
+    def _aggregate_run_names(self, over: list) -> dict:
+        self._check_if_valid_aggregation(over)
+        param_dict = {
+            p: i for i, p in enumerate(NamingConstants().NAMING_CONVENTION)
+        }
+        over_idxs = [param_dict[p] for p in over]
+        aggregated = defaultdict(list)
+        for run_name in self.run_names:
+            params = run_name.split("_")
+            for idx in over_idxs:
+                params[idx] = "#"
+            agg_key = "_".join(params)
+            aggregated[agg_key].append(run_name)
+        return aggregated
+
+    def aggregate(self) -> None:
+        """Aggregate the runs based on the specified parameters."""
+        if self.aggregated_dict is not None:
+            aggregated_runs = self.aggregated_dict
+        else:
+            aggregated_runs = self._aggregate_run_names(self.aggregate_list)
+        for agg_name, run_list in aggregated_runs.items():
+            self._aggregate_best(agg_name, run_list)
+            self._aggregate_test(agg_name, run_list)
+            self._aggregate_config(agg_name, run_list)
+            self._aggregate_timer(agg_name, run_list)
+            self._aggregate_metrics(agg_name, run_list)
+            save_yaml(
+                os.path.join(self.output_directory, agg_name, "runs.yaml"),
+                run_list,
+            )
+
+    def _check_if_valid_aggregation(self, over: list) -> None:
+        for o in over:
+            if o not in NamingConstants().VALID_AGGREGATIONS:
+                raise ValueError(f"Invalid aggregation: {o}")
