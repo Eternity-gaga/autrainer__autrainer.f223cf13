@@ -155,7 +155,7 @@ class Base(nn.Module):
         return nn.Sequential(*layer)
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
-        return self.network(x)
+        return x
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.embeddings(x)
