@@ -289,7 +289,7 @@ class AudioModel(nn.Module):
         return {"emo18": Emo18, "zhao19": Zhao19}[model_name]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.model(x)
+        return self.model(x) * 0.9
 
 
 class AudioRNNModel(AbstractModel):
