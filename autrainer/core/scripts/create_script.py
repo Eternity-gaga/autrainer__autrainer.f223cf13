@@ -20,13 +20,6 @@ class CreateArgs:
 
 
 class CreateScript(AbstractScript):
-    def __init__(self) -> None:
-        super().__init__(
-            "create",
-            "Create a new project with default configurations.",
-            epilog="Example: autrainer create -e",
-            dataclass=CreateArgs,
-        )
 
     def add_arguments(self) -> None:
         self.parser.add_argument(
@@ -57,14 +50,6 @@ class CreateScript(AbstractScript):
                 "already exists."
             ),
         )
-
-    def main(self, args: CreateArgs) -> None:
-        self._assert_valid_args(args)
-        self._assert_config_directories(args)
-        self._assert_mutually_exclusive(args)
-        self._assert_directory_not_exists(args)
-        self._create_directory(args)
-        self._create_default_config()
 
     def _assert_valid_args(self, args: CreateArgs) -> None:
         if not args.directories and not args.empty and not args.all:
