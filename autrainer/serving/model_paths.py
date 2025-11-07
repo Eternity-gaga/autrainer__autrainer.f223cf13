@@ -72,7 +72,7 @@ class LocalModelPath(AbstractModelPath):
         return self.model_path
 
 
-class HubModelPath(AbstractModelPath):
+class HubModelPath():
     def __init__(self, model_path: str, trust_remote: bool) -> None:
         super().__init__(model_path)
         self.trust_remote = trust_remote
