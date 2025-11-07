@@ -12,26 +12,6 @@ if TYPE_CHECKING:
 
 
 class SmartCompose(T.Compose, audobject.Object):
-    def __init__(
-        self,
-        transforms: List[Union[T.Compose, AbstractTransform, Callable]],
-        **kwargs,
-    ) -> None:
-        """SmartCompose wrapper for torchvision.transforms.Compose, which
-        allows for simple composition of transforms by adding them together.
-        Transforms are automatically sorted by their order attribute if present.
-
-        Additionally, SmartCompose allows for the specification of a
-        collate function to be used in a DataLoader, the last collate function
-        specified will be used.
-
-        Args:
-            transforms: List of transforms to compose.
-            **kwargs: Additional keyword arguments to pass to
-                torchvision.transforms.Compose.
-        """
-        super().__init__(transforms, **kwargs)
-        self._sort()
 
     def __add__(
         self,
