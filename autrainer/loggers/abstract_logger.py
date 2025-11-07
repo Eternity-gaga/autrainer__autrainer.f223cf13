@@ -60,6 +60,16 @@ def get_params_to_export(
 
 
 class AbstractLogger(ABC):
+
+    def cb_on_test_end(
+        self, trainer: "ModularTaskTrainer", test_results: dict
+    ) -> None:
+        self.log_and_update_metrics(test_results)
+
+    def cb_on_iteration_end(
+        self, trainer: "ModularTaskTrainer", iteration: int, metrics: dict
+    ) -> None:
+        self.log_and_update_metrics(metrics, iteration)
     def __init__(
         self,
         exp_name: str,
@@ -97,11 +107,37 @@ class AbstractLogger(ABC):
             )
             self.metrics_dict[metric.name] = metric
 
-    def log_and_update_metrics(
-        self, metrics: Dict[str, Union[int, float]], iteration: int = None
+    def cb_on_train_end(self, trainer: "ModularTaskTrainer") -> None:
+        self.log_timers(
+            {
+                "time." + t.timer_type + ".mean": Timer.pretty_time(
+                    t.get_mean_seconds()
+                )
+                for t in [
+                    trainer.train_timer,
+                    trainer.dev_timer,
+                    trainer.test_timer,
+                ]
+            }
+        )
+        for artifact in self.artifacts:
+            if isinstance(artifact, dict):
+                for filename, path in artifact.items():
+                    self.log_artifact(
+                        filename, os.path.join(trainer.output_directory, path)
+                    )
+            else:
+                self.log_artifact(artifact, trainer.output_directory)
+
+        self.end_run()
+
+    @abstractmethod
+    def log_metrics(
+        self,
+        metrics: Dict[str, Union[int, float]],
+        iteration=None,
     ) -> None:
-        """Log all metrics in the metrics dictionary for the given iteration.
-        Automatically updates the best metrics based on the tracking metric.
+        """Log the metrics for the given iteration.
 
         Args:
             metrics: The metrics to log, with the metric name as the key and
@@ -110,10 +146,30 @@ class AbstractLogger(ABC):
                 If None, the iteration will not be logged
                 (e.g., for test metrics). Defaults to None.
         """
-        if iteration:
-            self._update_best_metrics(metrics, iteration)
-            self.log_metrics(self.best_metrics)
-        self.log_metrics(metrics, iteration)
+
+    def end_run(self) -> None:
+        """Optional end run method called at the end of the run
+        (`cb_on_train_end`).
+        """
+
+    @abstractmethod
+    def log_timers(self, timers: Dict[str, float]) -> None:
+        """Log all timers (e.g., mean times for train, dev, and test).
+
+        Args:
+            timers: The timers to log, with the timer name as the key and the
+                timer value as the value.
+        """
+
+    @abstractmethod
+    def log_artifact(self, filename: str, path: str = "") -> None:
+        """Log an artifact (e.g., a file).
+
+        Args:
+            filename: The name of the artifact.
+            path: The absolute path or relative path from the current working
+                directory to the artifact. Defaults to "".
+        """
 
     def _update_best_metrics(
         self,
@@ -140,26 +196,20 @@ class AbstractLogger(ABC):
                 ):
                     self.best_metrics[f"{k}.{metric.suffix}"] = v
 
+    def cb_on_train_begin(self, trainer: "ModularTaskTrainer") -> None:
+        self.setup()
+        self.log_params(trainer.cfg)
+
     def setup(self) -> None:
         """Optional setup method called at the beginning of the run
         (`cb_on_train_begin`).
         """
 
-    @abstractmethod
-    def log_params(self, params: Union[dict, DictConfig]) -> None:
-        """Log the parameters of the configuration.
-
-        Args:
-            params: The parameters of the configuration.
-        """
-
-    @abstractmethod
-    def log_metrics(
-        self,
-        metrics: Dict[str, Union[int, float]],
-        iteration=None,
+    def log_and_update_metrics(
+        self, metrics: Dict[str, Union[int, float]], iteration: int = None
     ) -> None:
-        """Log the metrics for the given iteration.
+        """Log all metrics in the metrics dictionary for the given iteration.
+        Automatically updates the best metrics based on the tracking metric.
 
         Args:
             metrics: The metrics to log, with the metric name as the key and
@@ -168,65 +218,15 @@ class AbstractLogger(ABC):
                 If None, the iteration will not be logged
                 (e.g., for test metrics). Defaults to None.
         """
+        if iteration:
+            self._update_best_metrics(metrics, iteration)
+            self.log_metrics(self.best_metrics)
+        self.log_metrics(metrics, iteration)
 
     @abstractmethod
-    def log_timers(self, timers: Dict[str, float]) -> None:
-        """Log all timers (e.g., mean times for train, dev, and test).
+    def log_params(self, params: Union[dict, DictConfig]) -> None:
+        """Log the parameters of the configuration.
 
         Args:
-            timers: The timers to log, with the timer name as the key and the
-                timer value as the value.
+            params: The parameters of the configuration.
         """
-
-    @abstractmethod
-    def log_artifact(self, filename: str, path: str = "") -> None:
-        """Log an artifact (e.g., a file).
-
-        Args:
-            filename: The name of the artifact.
-            path: The absolute path or relative path from the current working
-                directory to the artifact. Defaults to "".
-        """
-
-    def end_run(self) -> None:
-        """Optional end run method called at the end of the run
-        (`cb_on_train_end`).
-        """
-
-    def cb_on_train_begin(self, trainer: "ModularTaskTrainer") -> None:
-        self.setup()
-        self.log_params(trainer.cfg)
-
-    def cb_on_iteration_end(
-        self, trainer: "ModularTaskTrainer", iteration: int, metrics: dict
-    ) -> None:
-        self.log_and_update_metrics(metrics, iteration)
-
-    def cb_on_test_end(
-        self, trainer: "ModularTaskTrainer", test_results: dict
-    ) -> None:
-        self.log_and_update_metrics(test_results)
-
-    def cb_on_train_end(self, trainer: "ModularTaskTrainer") -> None:
-        self.log_timers(
-            {
-                "time." + t.timer_type + ".mean": Timer.pretty_time(
-                    t.get_mean_seconds()
-                )
-                for t in [
-                    trainer.train_timer,
-                    trainer.dev_timer,
-                    trainer.test_timer,
-                ]
-            }
-        )
-        for artifact in self.artifacts:
-            if isinstance(artifact, dict):
-                for filename, path in artifact.items():
-                    self.log_artifact(
-                        filename, os.path.join(trainer.output_directory, path)
-                    )
-            else:
-                self.log_artifact(artifact, trainer.output_directory)
-
-        self.end_run()
