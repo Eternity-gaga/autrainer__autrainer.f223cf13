@@ -37,16 +37,6 @@ class SAM(torch.optim.Optimizer):
 
         defaults = dict(rho=rho, adaptive=adaptive, **kwargs)
         super(SAM, self).__init__(params, defaults)
-
-        self.base_optimizer = autrainer.instantiate(
-            config={
-                "_target_": base_optimizer,
-                "params": self.param_groups,
-                **kwargs,
-            },
-            instance_of=torch.optim.Optimizer,
-        )
-        self.param_groups = self.base_optimizer.param_groups
         self.defaults.update(self.base_optimizer.defaults)
 
     @torch.no_grad()
