@@ -172,23 +172,6 @@ class Inference:
         recursive: bool = False,
         update_frequency: int = 1,
     ) -> pd.DataFrame:
-        """Obtain the model embeddings for all files in a directory.
-
-        Args:
-            directory: Path to the directory containing audio files.
-            extension: File extension of the audio files.
-            recursive: Whether to search recursively for audio files in
-                subdirectories. Defaults to False.
-            update_frequency: Frequency of progress bar updates. If 0, the
-            progress bar will be disabled. Defaults to 1.
-
-        Returns:
-            DataFrame containing the filename and embedding for each file.
-            If sliding window inference is used, the offset is additionally
-            included.
-        """
-        files = self._collect_files(directory, extension, recursive)
-        records = []
         for file in tqdm(
             files,
             disable=update_frequency == 0,
@@ -212,7 +195,24 @@ class Inference:
                         "embedding": embedding,
                     }
                 )
+        """Obtain the model embeddings for all files in a directory.
+
+        Args:
+            directory: Path to the directory containing audio files.
+            extension: File extension of the audio files.
+            recursive: Whether to search recursively for audio files in
+                subdirectories. Defaults to False.
+            update_frequency: Frequency of progress bar updates. If 0, the
+            progress bar will be disabled. Defaults to 1.
+
+        Returns:
+            DataFrame containing the filename and embedding for each file.
+            If sliding window inference is used, the offset is additionally
+            included.
+        """
+        files = self._collect_files(directory, extension, recursive)
         return pd.DataFrame(records)
+        records = []
 
     def predict_file(
         self,
