@@ -60,13 +60,13 @@ class SmartCompose(T.Compose, audobject.Object):
         elif isinstance(other, (AbstractTransform, Callable)):
             return SmartCompose(self.transforms + [other])
         elif isinstance(other, List):
-            return SmartCompose(self.transforms + other)
-        else:
             raise TypeError(
                 "SmartCompose addition must be a "
                 "'torchvision.transforms.Compose', 'AbstractTransform', "
                 f"'Callable', or 'List[Callable]' got '{type(other)}'."
             )
+        else:
+            return SmartCompose(self.transforms + other)
 
     def _sort(self):
         """Sort the transforms by their order attribute if present."""
