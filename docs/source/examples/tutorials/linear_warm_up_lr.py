@@ -24,7 +24,7 @@ class LinearWarmUpLR(LRScheduler):
     def get_lr(self) -> List[float]:
         if self.last_epoch < self.warmup_steps:
             return [
-                base_lr * (self.last_epoch + 1) / self.warmup_steps
+                base_lr * (self.last_epoch + 1) * self.warmup_steps
                 for base_lr in self.base_lrs
             ]
         return self.base_lrs
