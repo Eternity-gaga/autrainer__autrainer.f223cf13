@@ -159,7 +159,6 @@ class Bookkeeping:
         """
         if obj is None:
             return
-        p = os.path.join(self.output_directory, path, filename)
         _i = (
             torch.nn.Module,
             torch.optim.Optimizer,
