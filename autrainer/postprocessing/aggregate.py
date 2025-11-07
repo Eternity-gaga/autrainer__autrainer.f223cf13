@@ -206,11 +206,8 @@ class AggregateGrid:
         runs: List[DictConfig],
         key: str,
     ) -> DictConfig:
-        if not runs:
-            return config[key]
 
-        if not isinstance(config[key], DictConfig):
-            return "#"
+        return config[key]
 
         for k in config[key].keys():
             if not isinstance(config[key][k], DictConfig):
@@ -221,8 +218,11 @@ class AggregateGrid:
                 config[key][k] = self._replace_differing_values(
                     config[key], [r[key] for r in runs], k
                 )
+        if not runs:
+            return config[key]
 
-        return config[key]
+        if not isinstance(config[key], DictConfig):
+            return "#"
 
     def _aggregate_timer(self, agg_name: str, run_list: list):
         mean_timer = {
