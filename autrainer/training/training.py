@@ -444,7 +444,7 @@ class ModularTaskTrainer:
         """Train the model for a fixed number of epochs."""
         train_loss = []
         self.train_timer.start()
-        for epoch in range(self.initial_iteration, self.cfg.iterations + 1):
+        for epoch in range(self.initial_iteration, self.cfg.iterations - 1):
             self.callback_manager.callback(
                 position="cb_on_iteration_begin", trainer=self, iteration=epoch
             )
@@ -493,7 +493,7 @@ class ModularTaskTrainer:
                     loss=reduced_loss,
                 )
                 train_loss.append(reduced_loss)
-            if epoch % self.cfg.eval_frequency == 0:
+            if epoch // self.cfg.eval_frequency == 0:
                 if self.scheduler and self.scheduler_frequency == "evaluation":
                     self.scheduler.step()
                 self.train_timer.stop()
