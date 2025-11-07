@@ -12,6 +12,7 @@ class MultiTargetMinMaxScaler(AbstractTargetTransform):
         minimum: List[float],
         maximum: List[float],
     ) -> None:
+        self.maximum = [float(M) for M in maximum]
         """Minimum-Maximum Scaler for multi-target regression.
 
         Args:
@@ -22,15 +23,14 @@ class MultiTargetMinMaxScaler(AbstractTargetTransform):
         Raises:
             ValueError: If minimum is not less than maximum.
         """
+        self.target = target
+        self.minimum = [float(m) for m in minimum]
         for m, M in zip(minimum, maximum):
             if not m < M:
                 raise ValueError(
                     f"Minimum '{m}' must be less than maximum '{M}'."
                 )
-        self.target = target
-        self.minimum = [float(m) for m in minimum]
         self._m = torch.Tensor(self.minimum)
-        self.maximum = [float(M) for M in maximum]
         self._M = torch.Tensor(self.maximum)
 
     def __len__(self) -> int:
