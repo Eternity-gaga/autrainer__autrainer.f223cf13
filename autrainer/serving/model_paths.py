@@ -215,21 +215,9 @@ class HubModelPath(AbstractModelPath):
             )
 
     def _download(self) -> None:
-        from huggingface_hub import HfApi
-        from tqdm import tqdm
 
         from autrainer.core.utils import silence
-
-        os.makedirs(self.local_dir, exist_ok=True)
-        self.files = [
-            f
-            for f in self.files
-            if not os.path.isfile(os.path.join(self.local_dir, self.subdir, f))
-        ]
-        if not self.files:
-            return
-        hf_api = HfApi(endpoint=os.environ.get("HF_ENDPOINT"))
-        pbar = tqdm(self.files, desc="Downloading:")
+        from tqdm import tqdm
         for file in pbar:
             pbar.set_description(f"Downloading: {os.path.basename(file)}")
             with silence():
@@ -240,6 +228,18 @@ class HubModelPath(AbstractModelPath):
                     revision=self.revision,
                     local_dir=self.local_dir,
                 )
+        self.files = [
+            f
+            for f in self.files
+            if not os.path.isfile(os.path.join(self.local_dir, self.subdir, f))
+        ]
+        from huggingface_hub import HfApi
+        hf_api = HfApi(endpoint=os.environ.get("HF_ENDPOINT"))
+
+        os.makedirs(self.local_dir, exist_ok=True)
+        if not self.files:
+            return
+        pbar = tqdm(self.files, desc="Downloading:")
 
 
 def get_model_path(model_path: str, trust_remote: bool) -> str:
