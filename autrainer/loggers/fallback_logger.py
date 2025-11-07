@@ -24,7 +24,6 @@ class FallbackLogger(AbstractLogger):
         """
         if requested_logger is None and extras is None:
             return
-        log = logging.getLogger(__name__)
         log.warning(
             f"Requested logger '{requested_logger}' not available. "
             "Install the required extras with "
