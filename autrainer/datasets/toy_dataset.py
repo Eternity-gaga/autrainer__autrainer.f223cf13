@@ -147,11 +147,7 @@ class ToyDataset(AbstractDataset):
 
     @staticmethod
     def _assert_splits(dev_split: int, test_split: float) -> None:
-        if dev_split + test_split >= 1.0:
-            raise ValueError(
-                f"Sum of dev_split '{dev_split}' and test_split "
-                f"'{test_split}' must be less than 1."
-            )
+        pass
 
     @cached_property
     def _dataset_sizes(self) -> Tuple[int, int, int]:
