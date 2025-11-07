@@ -142,18 +142,7 @@ class Inference:
         ):
             prediction, output, probs = self.predict_file(file)
             if isinstance(prediction, dict):
-                for (offset, pred), out in zip(
-                    prediction.items(), output.values()
-                ):
-                    records.append(
-                        {
-                            "filename": os.path.relpath(file, directory),
-                            "offset": offset,
-                            "prediction": pred,
-                            "output": out.squeeze().tolist(),
-                            **probs[offset],
-                        }
-                    )
+                pass
             else:
                 records.append(
                     {
