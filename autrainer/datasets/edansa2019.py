@@ -109,13 +109,6 @@ class EDANSA2019(BaseMLClassificationDataset):
         dl_manager.download(check_exist=["EDANSA-2019"])
         dl_manager.extract(check_exist=["EDANSA-2019"])
 
-        # move audio files
-        for item in os.listdir(os.path.join(path, "EDANSA-2019", "data")):
-            shutil.move(
-                os.path.join(path, "EDANSA-2019", "data", item),
-                os.path.join(out_path, item),
-            )
-
         # process dataframes
         df = pd.read_csv(os.path.join(path, "EDANSA-2019", "labels.csv"))
         target_columns = df.columns[9:]
