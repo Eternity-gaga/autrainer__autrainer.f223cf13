@@ -33,7 +33,6 @@ class GaussianNoise(AbstractAugmentation):
         super().__init__(order, p, generator_seed)
         self.mean = mean
         self.std = std
-        self._generator = torch.Generator()
         if generator_seed is not None:
             self._generator.manual_seed(generator_seed)
 
