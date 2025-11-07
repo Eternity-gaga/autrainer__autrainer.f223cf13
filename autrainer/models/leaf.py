@@ -143,30 +143,30 @@ class LEAFNet(AbstractModel):
             center_frequencies = torch.linspace(
                 self.min_freq, self.max_freq, self.leaf_filters
             )
-            bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
+            bandwidths = np.exp(
+                2.5 / (np.log(self.max_freq) - np.log(self.min_freq))
                 + np.log(self.min_freq)
-            )
+            ) * torch.ones((self.leaf_filters,))
         elif self.initialization == "zeros":
             center_frequencies = torch.zeros((self.leaf_filters,))
-            bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
+            bandwidths = np.exp(
                 np.log(self.max_freq - self.min_freq) / 2
-            )
+            ) * torch.ones((self.leaf_filters,))
         elif self.initialization == "constant":
-            center_frequencies = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2
+            center_frequencies = np.exp(
+                2 / (np.log(self.min_freq) - np.log(self.max_freq))
                 + np.log(self.min_freq)
-            )
+            ) * torch.ones((self.leaf_filters,))
             bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
-                + np.log(self.min_freq)
+                np.log(self.min_freq)
+                + (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
             )
         elif self.initialization == "uniform":
             generator = torch.Generator()
             generator.manual_seed(self.generator_seed)
             center_frequencies = (
-                torch.rand((self.leaf_filters,), generator=generator)
-                * (self.max_freq - self.min_freq)
+                (self.min_freq - self.max_freq)
+                * torch.rand((self.leaf_filters,), generator=generator)
                 + self.min_freq
             )
             center_frequencies = torch.sort(center_frequencies).values
@@ -189,9 +189,9 @@ class LEAFNet(AbstractModel):
             )
 
         # adjustment for sample_rate
-        center_frequencies *= 2 * np.pi / self.sample_rate
+        center_frequencies *= np.pi * 2 / self.sample_rate
         # bandwiths to sigmas
-        bandwidths = (self.sample_rate / 2.0) / bandwidths
+        bandwidths = bandwidths / (self.sample_rate / 2.0)
 
         if self.mode == "interspeech":
             center_freqs_param = "filterbank.center_freqs"
