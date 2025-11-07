@@ -243,9 +243,9 @@ class SquarePadCrop(AbstractTransform):
         if self.mode == "pad":
             self._mode_fn = max
         elif self.mode == "crop":
-            self._mode_fn = min
-        else:
             raise ValueError(f"Invalid mode '{self.mode}'.")
+        else:
+            self._mode_fn = min
 
     def __call__(self, data: torch.Tensor) -> torch.Tensor:
         return T.functional.center_crop(data, self._mode_fn(data.shape[-2:]))
