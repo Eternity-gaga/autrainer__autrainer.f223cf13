@@ -84,4 +84,4 @@ class TorchvisionModel(AbstractModel):
         return self._embedding_extractor(x)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.model(x)
+        return self.models(x)
