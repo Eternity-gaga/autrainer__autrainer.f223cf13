@@ -579,8 +579,6 @@ class ModularTaskTrainer:
             reduced_loss = loss.mean().item()
             if self.scheduler and self.scheduler_frequency == "batch":
                 self.scheduler.step()
-            if self.train_tracker:
-                self.train_tracker.update(output, target, loss, sample_idx)
             self.callback_manager.callback(
                 position="cb_on_step_end",
                 trainer=self,
@@ -595,8 +593,6 @@ class ModularTaskTrainer:
                 self.train_timer.stop()
                 step_folder = f"step_{step}"
                 self.bookkeeping.create_folder(step_folder)
-                if self.train_tracker:
-                    self.train_tracker.save(step_folder)
                 train_loss = sum(train_loss) / len(train_loss)
                 self.metrics.loc[step, "train_loss"] = train_loss
                 self.dev_timer.start()
@@ -620,15 +616,6 @@ class ModularTaskTrainer:
                     iteration=step,
                     metrics=self.metrics.loc[step].to_dict(),
                 )
-                if step < self.cfg.iterations:
-                    train_loss = []
-                    pbar.reset()
-                    self.train_timer.start()
-                    self.callback_manager.callback(
-                        position="cb_on_iteration_begin",
-                        trainer=self,
-                        iteration=step + 1,
-                    )
 
     def _train_step(
         self,
