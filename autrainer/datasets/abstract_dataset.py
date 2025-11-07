@@ -27,7 +27,7 @@ from .utils import (
 T = TypeVar("T")
 
 
-class AbstractDataset(ABC):
+class AbstractDataset():
     def __init__(
         self,
         path: str,
