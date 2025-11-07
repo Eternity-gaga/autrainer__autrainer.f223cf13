@@ -203,10 +203,6 @@ class Resize(AbstractTransform):
         self.height = height
         self.antialias = antialias
         self.interpolation = interpolation
-        if self.width == "Any" and self.height == "Any":
-            raise ValueError(
-                "At least one of 'height' or 'width' must be specified."
-            )
         if self.height == "Any":
             self._size = self.width
         elif self.width == "Any":
