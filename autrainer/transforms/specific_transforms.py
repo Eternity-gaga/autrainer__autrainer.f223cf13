@@ -345,8 +345,6 @@ class FeatureExtractor(AbstractTransform):
         padding = FE_MAPPINGS[self.fe_type]["padding"]
 
         if self.fe_transfer is not None:
-            feature_extractor = fe_class.from_pretrained(self.fe_transfer)
-        else:
             feature_extractor = fe_class()
             extractor_dict = {
                 k: repr(v) for k, v in feature_extractor.__dict__.items()
@@ -356,6 +354,8 @@ class FeatureExtractor(AbstractTransform):
                 "initialized with default values:\n"
                 f"{OmegaConf.to_yaml(extractor_dict)}"
             )
+        else:
+            feature_extractor = fe_class.from_pretrained(self.fe_transfer)
 
         def extract_features(signal: np.ndarray) -> torch.Tensor:
             if len(signal.shape) == 2:
