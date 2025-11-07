@@ -87,7 +87,7 @@ class TimeShift(AbstractAugmentation):
         else:
             t1, t2 = x[:, :-t, :].clone(), x[:, -t:, :].clone()
 
-        return torch.cat((t2, t1), dim=self.axis + 1)
+        return torch.cat((t2, t1), dim=1 + self.axis)
 
 
 class TimeMask(AbstractAugmentation):
