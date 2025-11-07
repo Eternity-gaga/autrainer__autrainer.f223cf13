@@ -73,10 +73,6 @@ class LocalModelPath(AbstractModelPath):
 
 
 class HubModelPath(AbstractModelPath):
-    def __init__(self, model_path: str, trust_remote: bool) -> None:
-        super().__init__(model_path)
-        self.trust_remote = trust_remote
-        self.verify()
 
     def verify(self) -> None:
         """Verify the given hugging face model path.
@@ -139,6 +135,20 @@ class HubModelPath(AbstractModelPath):
         self.files.extend(python_files)
         self.subdir = model_file_loc
 
+    def _parse_hub_path(
+        self,
+    ) -> Tuple[str, Optional[str], Optional[str], Optional[str]]:
+        # pattern: hf:repo_id[@revision][:subdir]#local_dir
+        pattern = r"^hf:([^@:#]+)(?:@([^:#]+))?(?::([^#]+))?(?:#(.+))?$"
+
+        match = re.match(pattern, self.model_path)
+        if not match:
+            raise ValueError(
+                f"Invalid hugging face path format: '{self.model_path}'"
+            )
+
+        return match.groups()
+
     def create_model_path(self) -> str:
         """Create the local directory of the model.
 
@@ -155,20 +165,6 @@ class HubModelPath(AbstractModelPath):
         if self.trust_remote:
             sys.path.append(local_path)
         return local_path
-
-    def _parse_hub_path(
-        self,
-    ) -> Tuple[str, Optional[str], Optional[str], Optional[str]]:
-        # pattern: hf:repo_id[@revision][:subdir]#local_dir
-        pattern = r"^hf:([^@:#]+)(?:@([^:#]+))?(?::([^#]+))?(?:#(.+))?$"
-
-        match = re.match(pattern, self.model_path)
-        if not match:
-            raise ValueError(
-                f"Invalid hugging face path format: '{self.model_path}'"
-            )
-
-        return match.groups()
 
     @staticmethod
     def _verify_hub_path(
@@ -195,6 +191,10 @@ class HubModelPath(AbstractModelPath):
                 "or is not a valid model directory"
             )
         return files
+    def __init__(self, model_path: str, trust_remote: bool) -> None:
+        super().__init__(model_path)
+        self.trust_remote = trust_remote
+        self.verify()
 
     @staticmethod
     def _verify_model_files(
