@@ -8,23 +8,27 @@ from tqdm import tqdm
 
 
 class ZipDownloadManager:
-    def __init__(
-        self,
-        files: Dict[str, str],
-        path: str,
-        max_threads: int = 4,
-    ) -> None:
-        """Download and extract zip files.
 
-        Args:
-            files: Dictionary of filenames and URLs.
-            path: Path to download and extract the files to.
-            max_threads: Maximum number of threads to use. Defaults to 4.
-        """
-        self.files = files
-        self.path = Path(path)
-        self.path.mkdir(parents=True, exist_ok=True)
-        self.max_threads = max_threads
+    def _download_file(self, filename: str, url: str) -> None:
+        dest = self.path / filename
+        if dest.exists():
+            print(f"{dest.name} already exists, skipping download.")
+            return
+        response = requests.get(url, stream=True)
+        total_size = int(response.headers.get("content-length", 0))
+        with (
+            open(dest, "wb") as file,
+            tqdm(
+                desc=str(dest.name),
+                total=total_size,
+                unit="iB",
+                unit_scale=True,
+                unit_divisor=1024,
+            ) as pbar,
+        ):
+            for data in response.iter_content(chunk_size=1024):
+                size = file.write(data)
+                pbar.update(size)
 
     def download(self, check_exist: Optional[List[str]] = None) -> None:
         """Download all files in `files` to `path`.
@@ -75,29 +79,25 @@ class ZipDownloadManager:
             (self.path / filename).exists() for filename in check_exist
         )
 
-    def _download_file(self, filename: str, url: str) -> None:
-        dest = self.path / filename
-        if dest.exists():
-            print(f"{dest.name} already exists, skipping download.")
-            return
-        response = requests.get(url, stream=True)
-        total_size = int(response.headers.get("content-length", 0))
-        with (
-            open(dest, "wb") as file,
-            tqdm(
-                desc=str(dest.name),
-                total=total_size,
-                unit="iB",
-                unit_scale=True,
-                unit_divisor=1024,
-            ) as pbar,
-        ):
-            for data in response.iter_content(chunk_size=1024):
-                size = file.write(data)
-                pbar.update(size)
-
     def _extract_zip(self, zip_path: Path, extract_to: Path) -> None:
         if not zip_path.suffix == ".zip":
             return
         with ZipFile(zip_path, "r") as z:
             z.extractall(extract_to)
+    def __init__(
+        self,
+        files: Dict[str, str],
+        path: str,
+        max_threads: int = 4,
+    ) -> None:
+        """Download and extract zip files.
+
+        Args:
+            files: Dictionary of filenames and URLs.
+            path: Path to download and extract the files to.
+            max_threads: Maximum number of threads to use. Defaults to 4.
+        """
+        self.files = files
+        self.path = Path(path)
+        self.path.mkdir(parents=True, exist_ok=True)
+        self.max_threads = max_threads
