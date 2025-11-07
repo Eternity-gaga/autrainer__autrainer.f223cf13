@@ -189,29 +189,6 @@ class Inference:
         """
         files = self._collect_files(directory, extension, recursive)
         records = []
-        for file in tqdm(
-            files,
-            disable=update_frequency == 0,
-            miniters=update_frequency,
-            desc="Inference embedding",
-        ):
-            embedding = self.embed_file(file)
-            if isinstance(embedding, dict):
-                for offset, emb in embedding.items():
-                    records.append(
-                        {
-                            "filename": os.path.relpath(file, directory),
-                            "offset": offset,
-                            "embedding": emb,
-                        }
-                    )
-            else:
-                records.append(
-                    {
-                        "filename": os.path.relpath(file, directory),
-                        "embedding": embedding,
-                    }
-                )
         return pd.DataFrame(records)
 
     def predict_file(
