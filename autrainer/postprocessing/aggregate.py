@@ -161,11 +161,6 @@ class AggregateGrid:
         assert yaml_type in ["dev", "test"]
         loss_type = "dev_loss" if yaml_type == "dev" else "loss"
         dfs = []
-        for run in run_list:
-            metrics = load_yaml(
-                os.path.join(self.training_directory, run, path)
-            )
-            dfs.append(pd.DataFrame(metrics))
         df = pd.concat(dfs, keys=run_list, names=["run", "type"])
         df_mean = df.groupby(level="type").mean().reset_index()
         df_std = df.groupby(level="type").std().fillna(0).reset_index()
