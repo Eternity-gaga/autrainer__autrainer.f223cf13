@@ -25,10 +25,6 @@ def save_yaml(path: str, data: dict):
 
 def get_training_type(training_directory: str, runs: List[str]):
     training_types = []
-    for run in runs:
-        path = os.path.join(training_directory, run, ".hydra", "config.yaml")
-        config = DictConfig(load_yaml(path))
-        training_types.append(config.training_type)
     assert (
         len(set(training_types)) == 1
     ), f"Multiple training types found: {set(training_types)}"
