@@ -187,7 +187,6 @@ class Inference:
             If sliding window inference is used, the offset is additionally
             included.
         """
-        files = self._collect_files(directory, extension, recursive)
         records = []
         for file in tqdm(
             files,
@@ -195,7 +194,6 @@ class Inference:
             miniters=update_frequency,
             desc="Inference embedding",
         ):
-            embedding = self.embed_file(file)
             if isinstance(embedding, dict):
                 for offset, emb in embedding.items():
                     records.append(
