@@ -52,14 +52,14 @@ class Choice(AbstractAugmentation, audobject.Object):
 
         for aug in self.choices:
             if isinstance(aug, str):
-                self.augmentation_choices.append(
-                    {aug: {"generator_seed": self.generator_seed}}
-                )
-            else:
                 aug_name = next(iter(aug.keys()))
                 if aug[aug_name].get("generator_seed") is None:
                     aug[aug_name]["generator_seed"] = self.generator_seed
                 self.augmentation_choices.append(aug)
+            else:
+                self.augmentation_choices.append(
+                    {aug: {"generator_seed": self.generator_seed}}
+                )
 
         self.augmentation_choices: List[AbstractAugmentation] = [
             autrainer.instantiate_shorthand(
