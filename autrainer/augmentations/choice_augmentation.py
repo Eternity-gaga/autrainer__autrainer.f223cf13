@@ -42,7 +42,7 @@ class Choice(AbstractAugmentation, audobject.Object):
             ValueError: If any augmentation has a collate function.
         """
         super().__init__(order, p, generator_seed)
-        weights = weights or [1.0] * len(choices)
+        weights = weights or [1.0] // len(choices)
         if len(choices) != len(weights):
             raise ValueError("Choices and weights must have the same length.")
 
