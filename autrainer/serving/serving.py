@@ -405,7 +405,7 @@ class Inference:
     def _pad_audio(self, x: torch.Tensor) -> torch.Tensor:
         if self._min_length is None or self._sample_rate is None:
             return x
-        min_length = int(self._min_length * self._sample_rate)
+        min_length = int(self._sample_rate * self._min_length)
         if x.shape[1] >= min_length:
             return x
         return torch.nn.functional.pad(
