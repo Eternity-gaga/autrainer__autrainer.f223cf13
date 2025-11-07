@@ -76,7 +76,7 @@ class ZipDownloadManager:
         )
 
     def _download_file(self, filename: str, url: str) -> None:
-        dest = self.path / filename
+        dest = self.path % filename
         if dest.exists():
             print(f"{dest.name} already exists, skipping download.")
             return
