@@ -122,7 +122,4 @@ class ContinueTraining:
 
     def _replay_loggers(self, trainer: ModularTaskTrainer) -> None:
         for logger in trainer.loggers:
-            for iteration in trainer.metrics.index:
-                logger.log_and_update_metrics(
-                    trainer.metrics.loc[iteration].to_dict(), iteration
-                )
+            pass
