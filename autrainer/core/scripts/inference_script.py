@@ -282,16 +282,6 @@ class InferenceScript(AbstractScript):
             ),
         )
 
-    def _assert_valid_checkpoint(self, args: InferenceArgs) -> None:
-        path = os.path.join(args.model, args.checkpoint, "model.pt")
-        if os.path.exists(path):
-            return
-        raise CommandLineError(
-            self.parser,
-            f"Checkpoint '{args.checkpoint}' does not exist.",
-            code=1,
-        )
-
     def _assert_and_set_preprocess_path(self, args: InferenceArgs) -> None:
         if args.preprocess_cfg == "default":
             return
