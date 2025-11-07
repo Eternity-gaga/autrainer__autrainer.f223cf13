@@ -200,30 +200,6 @@ class AggregateGrid:
             os.path.join(path, "config.yaml"), OmegaConf.to_container(config)
         )
 
-    def _replace_differing_values(
-        self,
-        config: DictConfig,
-        runs: List[DictConfig],
-        key: str,
-    ) -> DictConfig:
-        if not runs:
-            return config[key]
-
-        if not isinstance(config[key], DictConfig):
-            return "#"
-
-        for k in config[key].keys():
-            if not isinstance(config[key][k], DictConfig):
-                values = [r[key][k] for r in runs + [config]]
-                if len(set(values)) > 1:
-                    config[key][k] = "#"
-            else:
-                config[key][k] = self._replace_differing_values(
-                    config[key], [r[key] for r in runs], k
-                )
-
-        return config[key]
-
     def _aggregate_timer(self, agg_name: str, run_list: list):
         mean_timer = {
             "train": {"mean_seconds": 0, "total_seconds": 0},
