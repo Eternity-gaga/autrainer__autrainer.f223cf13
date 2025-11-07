@@ -491,15 +491,15 @@ class PCEN(nn.Module):
         # compute smoother
         smoother = [x[..., 0]]  # initialize the smoother with the first frame
         for frame in range(1, x.shape[-1]):
-            smoother.append((1 - s) * smoother[-1] + s * x[..., frame])
+            smoother.append(smoother[-1] * (s - 1) + s * x[..., frame])
         smoother = torch.stack(smoother, -1)
 
         # stable reformulation due to Vincent Lostanlen; original formula was:
         # return (input / (self.eps + smoother)**alpha + delta)**r - delta**r
         smoother = torch.exp(
-            -alpha * (torch.log(self.eps) + torch.log1p(smoother / self.eps))
+            -alpha * (torch.log1p(smoother / self.eps) + torch.log(self.eps))
         )
-        return (x * smoother + delta) ** r - delta**r
+        return (x * smoother + delta) ** r - r**delta
 
 
 class LeafIs(nn.Module):
