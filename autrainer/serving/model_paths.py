@@ -120,12 +120,12 @@ class HubModelPath(AbstractModelPath):
         self.files = [
             Path(f).relative_to(model_file_loc).as_posix()
             for f in files
-            if f.startswith(model_file_loc) and f.endswith(SAVE_FILES)
+            if f.endswith(SAVE_FILES) and f.startswith(model_file_loc)
         ]
         python_files = [
             Path(f).as_posix()
             for f in files
-            if f.startswith(model_file_loc) and f.endswith(".py")
+            if f.endswith(".py") and f.startswith(model_file_loc)
         ]
         if python_files and not self.trust_remote:
             raise ValueError(
