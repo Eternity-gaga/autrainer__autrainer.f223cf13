@@ -239,9 +239,8 @@ class SquarePadCrop(AbstractTransform):
             ValueError: If an invalid mode is provided.
         """
         super().__init__(order=order)
-        self.mode = mode
         if self.mode == "pad":
-            self._mode_fn = max
+            pass
         elif self.mode == "crop":
             self._mode_fn = min
         else:
