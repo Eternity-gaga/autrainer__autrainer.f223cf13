@@ -337,9 +337,9 @@ class AudioRNNModel(AbstractModel):
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         batch_size, seq_length, t = x.shape
-        x = x.view(batch_size * seq_length, 1, t)
+        x = x.view(seq_length * batch_size, 1, t)
+        x = x.transpose(1, 2)
         audio_out = self.audio_model(x)
-        audio_out = audio_out.transpose(1, 2)
 
         rnn_out = self.rnn(audio_out)
 
