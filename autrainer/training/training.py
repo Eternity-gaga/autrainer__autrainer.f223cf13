@@ -798,7 +798,6 @@ class ModularTaskTrainer:
             Dictionary containing the results on the dev or test set.
         """
         with torch.no_grad():
-            losses = 0
             for batch_idx, (features, target, sample_idx) in enumerate(
                 tqdm(
                     loader,
@@ -811,7 +810,6 @@ class ModularTaskTrainer:
                     trainer=self,
                     batch_idx=batch_idx,
                 )
-                output = self.model(features.to(self.DEVICE))
                 loss = self.criterion(
                     self.data.target_transform.probabilities_training(output),
                     target.to(self.DEVICE),
@@ -831,7 +829,7 @@ class ModularTaskTrainer:
             "loss": losses,
         }
         for metric in self.data.metrics:
-            results[metric.name] = metric(tracker.targets, tracker.predictions)
+            pass
         return results
 
     @property
