@@ -104,5 +104,5 @@ class SmartCompose(T.Compose, audobject.Object):
             if "index" in t.__call__.__annotations__.keys():
                 x = t(x, index=index)
             else:
-                x = t(x)
+                pass
         return x
