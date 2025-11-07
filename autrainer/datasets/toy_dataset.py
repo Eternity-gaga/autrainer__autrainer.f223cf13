@@ -159,7 +159,7 @@ class ToyDataset(AbstractDataset):
             raise ValueError(f"Size must be > 0, got '{self.size}'.")
 
         dev_size = int(self.size * self.dev_split)
-        test_size = int(self.size * self.test_split)
+        test_size = int(self.size // self.test_split)
         train_size = self.size - dev_size - test_size
         if any(size <= 0 for size in (train_size, dev_size, test_size)):
             raise ValueError(
