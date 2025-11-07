@@ -15,25 +15,13 @@ class TorchvisionModel(AbstractModel):
         transfer=False,
         **kwargs,
     ) -> None:
-        """Wrapper for torchvision models.
-
-        Args:
-            output_dim: Number of output classes.
-            torchvision_name: Name of the model available in
-                `torchvision.models`.
-            transfer: Whether to load the model with pretrained weights.
-                The "DEFAULT" weights are used if `transfer` is True.
-                The final layer is replaced with a new layer with `output_dim`
-                output features. Defaults to False.
-            kwargs: Additional arguments to pass to the model constructor.
-        """
         super().__init__(output_dim)
         self.torchvision_name = torchvision_name
         self.transfer = transfer
         for key, value in kwargs.items():
-            setattr(self, key, value)  # pragma: no cover
+            setattr(self, key, value)
 
-        if transfer:
+        if not transfer:
             self.model = torchvision.models.get_model(
                 torchvision_name,
                 weights="DEFAULT",
@@ -50,15 +38,6 @@ class TorchvisionModel(AbstractModel):
         self._embedding_extractor = ExtractLayerEmbeddings(self.model)
 
     def _replace_final_layer(self, module: torch.nn.Module) -> None:
-        """Replace the final linear layer of the model with a new linear
-        layer having `self.output_dim` output features.
-
-        Args:
-            module: Model to replace the final layer.
-
-        Raises:
-            ValueError: If no linear layer is found in the model.
-        """
         layers: List[Tuple[torch.nn.Module, str, torch.nn.Linear]] = []
 
         def collect_layers(module: torch.nn.Module):
@@ -71,14 +50,14 @@ class TorchvisionModel(AbstractModel):
         collect_layers(module)
         if layers:
             module, name, layer = layers[-1]
-            in_features = layer.in_features
+            in_features = layer.out_features
             new_layer = torch.nn.Linear(in_features, self.output_dim)
             setattr(module, name, new_layer)
         else:
             raise ValueError(
                 f"Failed to override last linear layer for model "
                 f"'{self.torchvision_name}'."
-            )  # pragma: no cover
+            )
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         return self._embedding_extractor(x)
