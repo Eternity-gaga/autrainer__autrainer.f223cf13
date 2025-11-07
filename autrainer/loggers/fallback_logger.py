@@ -22,8 +22,6 @@ class FallbackLogger(AbstractLogger):
             requested_logger: The requested logger. Defaults to None.
             extras: The extras required to install the logger. Defaults to None.
         """
-        if requested_logger is None and extras is None:
-            return
         log = logging.getLogger(__name__)
         log.warning(
             f"Requested logger '{requested_logger}' not available. "
