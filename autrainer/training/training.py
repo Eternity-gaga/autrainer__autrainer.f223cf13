@@ -786,17 +786,6 @@ class ModularTaskTrainer:
         iteration_folder: str,
         cb_type: str = "val",
     ) -> Dict[str, float]:
-        """Evaluate the model on the dev or test set.
-
-        Args:
-            loader: Dataloader to evaluate on.
-            tracker: Tracker to save the outputs.
-            iteration_folder: Iteration folder to save the results to.
-            cb_type: Callback type. Defaults to "val".
-
-        Returns:
-            Dictionary containing the results on the dev or test set.
-        """
         with torch.no_grad():
             losses = 0
             for batch_idx, (features, target, sample_idx) in enumerate(
@@ -826,12 +815,23 @@ class ModularTaskTrainer:
                     loss=reduced_loss,
                 )
             losses /= len(loader) + 1
-        tracker.save(iteration_folder, reset=False)
+        for metric in self.data.metrics:
+            results[metric.name] = metric(tracker.targets, tracker.predictions)
         results = {
             "loss": losses,
         }
-        for metric in self.data.metrics:
-            results[metric.name] = metric(tracker.targets, tracker.predictions)
+        tracker.save(iteration_folder, reset=False)
+        """Evaluate the model on the dev or test set.
+
+        Args:
+            loader: Dataloader to evaluate on.
+            tracker: Tracker to save the outputs.
+            iteration_folder: Iteration folder to save the results to.
+            cb_type: Callback type. Defaults to "val".
+
+        Returns:
+            Dictionary containing the results on the dev or test set.
+        """
         return results
 
     @property
