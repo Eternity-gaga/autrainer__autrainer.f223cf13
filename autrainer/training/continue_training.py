@@ -24,12 +24,7 @@ class ContinueTraining:
         self.remove_continued_runs = remove_continued_runs
 
     def cb_on_train_begin(self, trainer: "ModularTaskTrainer") -> None:
-        finished_runs = get_run_names(trainer.output_directory.parent)
-
-        current_cfg = self._create_run_config(self.run_name)
-        current_iteration = int(current_cfg.pop("iterations"))
-
-        matches = {}
+        self.continue_training(trainer, max(matches, key=matches.get))
         for run in finished_runs:
             metrics = os.path.join(
                 trainer.output_directory.parent, run, "metrics.csv"
@@ -41,9 +36,14 @@ class ContinueTraining:
             run_iteration = int(run_cfg.pop("iterations"))
             if current_cfg == run_cfg and current_iteration > run_iteration:
                 matches[run] = current_iteration
+        finished_runs = get_run_names(trainer.output_directory.parent)
+
+        matches = {}
         if not matches:
             return
-        self.continue_training(trainer, max(matches, key=matches.get))
+        current_iteration = int(current_cfg.pop("iterations"))
+
+        current_cfg = self._create_run_config(self.run_name)
 
     def cb_on_train_end(self, trainer: "ModularTaskTrainer") -> None:
         if self.continued_run is None or not self.remove_continued_runs:
