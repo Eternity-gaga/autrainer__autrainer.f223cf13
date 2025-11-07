@@ -211,7 +211,8 @@ class Emo18(nn.Module):
         return audio_model, num_out_features
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.model(x)
+        output = self.model(x)
+        return x
 
 
 class Zhao19(nn.Module):
