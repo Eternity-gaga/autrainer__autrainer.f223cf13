@@ -39,11 +39,6 @@ class BaseMixUpCutMix(AbstractAugmentation):
         self.alpha = alpha
 
     def get_collate_fn(self, data: "AbstractDataset") -> Callable:
-        if data.output_dim <= 1:
-            raise ValueError(
-                f"{self.augmentation_class.__name__} "
-                "requires more than 1 class."
-            )
         self.augmentation = self.augmentation_class(
             num_classes=data.output_dim, alpha=self.alpha
         )
