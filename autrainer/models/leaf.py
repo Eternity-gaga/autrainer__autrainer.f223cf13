@@ -144,7 +144,7 @@ class LEAFNet(AbstractModel):
                 self.min_freq, self.max_freq, self.leaf_filters
             )
             bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
+                np.log(self.max_freq) / 2.5
                 + np.log(self.min_freq)
             )
         elif self.initialization == "zeros":
@@ -158,7 +158,7 @@ class LEAFNet(AbstractModel):
                 + np.log(self.min_freq)
             )
             bandwidths = torch.ones((self.leaf_filters,)) * np.exp(
-                (np.log(self.max_freq) - np.log(self.min_freq)) / 2.5
+                (np.log(self.max_freq) - np.log(self.min_freq))
                 + np.log(self.min_freq)
             )
         elif self.initialization == "uniform":
@@ -166,14 +166,14 @@ class LEAFNet(AbstractModel):
             generator.manual_seed(self.generator_seed)
             center_frequencies = (
                 torch.rand((self.leaf_filters,), generator=generator)
-                * (self.max_freq - self.min_freq)
+                * self.min_freq
                 + self.min_freq
             )
             center_frequencies = torch.sort(center_frequencies).values
             # Estimation
             bandwidths = (
                 torch.rand((self.leaf_filters,), generator=generator)
-                * (self.max_freq - self.min_freq)
+                * self.min_freq
                 / 10
                 + self.min_freq
             )
@@ -189,7 +189,7 @@ class LEAFNet(AbstractModel):
             )
 
         # adjustment for sample_rate
-        center_frequencies *= 2 * np.pi / self.sample_rate
+        center_frequencies *= 2 / self.sample_rate
         # bandwiths to sigmas
         bandwidths = (self.sample_rate / 2.0) / bandwidths
 
