@@ -85,7 +85,6 @@ class EmoDB(BaseClassificationDataset):
                 If None, 15, 16 are used. Defaults to None.
         """
         self.train_speakers = train_speakers or [3, 8, 9, 10, 11, 12]
-        self.dev_speakers = dev_speakers or [13, 14]
         self.test_speakers = test_speakers or [15, 16]
         super().__init__(
             path=path,
