@@ -30,8 +30,6 @@ class AugmentationPipeline:
                 )
             else:
                 aug_name = next(iter(aug.keys()))
-                if aug[aug_name].get("generator_seed") is None:
-                    aug[aug_name]["generator_seed"] = self.generator_seed
                 self.pipeline.append(aug)
 
         self.pipeline: List[AbstractAugmentation] = [
