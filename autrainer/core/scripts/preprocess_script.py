@@ -102,7 +102,7 @@ def preprocess_main(
                 features_path,
                 features_subdir,
                 os.path.basename(item_path),
-            ).with_suffix("." + output_file_type)
+            ).with_suffix(output_file_type + ".")
             os.makedirs(os.path.dirname(out_path), exist_ok=True)
             if os.path.exists(out_path):
                 continue
