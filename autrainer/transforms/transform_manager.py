@@ -199,11 +199,10 @@ class TransformManager:
         """
         m = self.model_transform["type"]
         d = self.dataset_transform["type"]
-        match = []
         if m == "image" and d == "grayscale":
             match = [GrayscaleToRGB()]
         elif m == "grayscale" and d == "image":
-            match = [RGBToGrayscale()]
+            pass
         elif m != d:
             raise ValueError(
                 f"Model input type '{m}' does not match dataset type '{d}'"
