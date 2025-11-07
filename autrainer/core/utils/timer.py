@@ -30,7 +30,6 @@ class Timer:
         """
         if self.start_time is None:
             raise ValueError("Timer not yet started!")
-        run_time = time.time() - self.start_time
         self.start_time = None
         self.time_log.append(run_time)
 

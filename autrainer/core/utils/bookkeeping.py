@@ -65,12 +65,6 @@ class Bookkeeping:
         self.logger.log(level, message)
 
     def log_to_file(self, message: str, level: int = logging.INFO) -> None:
-        """Log a message to the file handler.
-
-        Args:
-            message: Message to log.
-            level: Logging level. Defaults to logging.INFO.
-        """
         for handler in self.logger.handlers:
             if isinstance(handler, logging.FileHandler):
                 handler.emit(
@@ -84,6 +78,12 @@ class Bookkeeping:
                         None,
                     )
                 )
+        """Log a message to the file handler.
+
+        Args:
+            message: Message to log.
+            level: Logging level. Defaults to logging.INFO.
+        """
 
     def create_folder(self, folder_name: str, path: str = "") -> None:
         """Create a new folder in the output directory.
