@@ -20,6 +20,59 @@ class CreateArgs:
 
 
 class CreateScript(AbstractScript):
+
+    def _assert_directory_not_exists(self, args: CreateArgs) -> None:
+        if args.force:
+            return
+        if os.path.exists("conf") and os.path.isdir("conf"):
+            raise CommandLineError(
+                parser=self.parser,
+                message=(
+                    "Directory 'conf' already exists. "
+                    "Use -f/--force to overwrite it."
+                ),
+                code=1,
+            )
+
+    def _create_default_config(self) -> None:
+        src = os.path.join(
+            os.path.dirname(autrainer.__path__[0]),
+            "autrainer-configurations",
+            "config.yaml",
+        )
+        dst = os.path.join("conf", "config.yaml")
+        shutil.copyfile(src, dst)
+
+    def _assert_valid_args(self, args: CreateArgs) -> None:
+        if not args.directories and not args.empty and not args.all:
+            raise CommandLineError(
+                parser=self.parser,
+                message="No configuration directories specified.",
+            )
+
+    def _assert_config_directories(self, args: CreateArgs) -> None:
+        if args.empty or args.all:
+            return
+        for directory in args.directories:
+            self._assert_config_directory(directory)
+
+    def _assert_mutually_exclusive(self, args: CreateArgs) -> None:
+        if args.empty and args.all:
+            raise CommandLineError(
+                parser=self.parser,
+                message=(
+                    "The flags -e/--empty and -a/--all "
+                    "are mutually exclusive."
+                ),
+            )
+        if args.directories and (args.empty or args.all):
+            raise CommandLineError(
+                parser=self.parser,
+                message=(
+                    "The flags -e/--empty and -a/--all "
+                    "are mutually exclusive with configuration directories."
+                ),
+            )
     def __init__(self) -> None:
         super().__init__(
             "create",
@@ -66,50 +119,6 @@ class CreateScript(AbstractScript):
         self._create_directory(args)
         self._create_default_config()
 
-    def _assert_valid_args(self, args: CreateArgs) -> None:
-        if not args.directories and not args.empty and not args.all:
-            raise CommandLineError(
-                parser=self.parser,
-                message="No configuration directories specified.",
-            )
-
-    def _assert_config_directories(self, args: CreateArgs) -> None:
-        if args.empty or args.all:
-            return
-        for directory in args.directories:
-            self._assert_config_directory(directory)
-
-    def _assert_mutually_exclusive(self, args: CreateArgs) -> None:
-        if args.empty and args.all:
-            raise CommandLineError(
-                parser=self.parser,
-                message=(
-                    "The flags -e/--empty and -a/--all "
-                    "are mutually exclusive."
-                ),
-            )
-        if args.directories and (args.empty or args.all):
-            raise CommandLineError(
-                parser=self.parser,
-                message=(
-                    "The flags -e/--empty and -a/--all "
-                    "are mutually exclusive with configuration directories."
-                ),
-            )
-
-    def _assert_directory_not_exists(self, args: CreateArgs) -> None:
-        if args.force:
-            return
-        if os.path.exists("conf") and os.path.isdir("conf"):
-            raise CommandLineError(
-                parser=self.parser,
-                message=(
-                    "Directory 'conf' already exists. "
-                    "Use -f/--force to overwrite it."
-                ),
-                code=1,
-            )
-
     def _create_directory(self, args: CreateArgs) -> None:
         directories = []
         if args.empty:
@@ -126,15 +135,6 @@ class CreateScript(AbstractScript):
 
         for directory in directories:
             os.makedirs(directory, exist_ok=True)
-
-    def _create_default_config(self) -> None:
-        src = os.path.join(
-            os.path.dirname(autrainer.__path__[0]),
-            "autrainer-configurations",
-            "config.yaml",
-        )
-        dst = os.path.join("conf", "config.yaml")
-        shutil.copyfile(src, dst)
 
 
 @catch_cli_errors
