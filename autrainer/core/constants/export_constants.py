@@ -102,6 +102,14 @@ class ExportConstants(AbstractConstants):
 
     @ARTIFACTS.setter
     def ARTIFACTS(self, artifacts: List[Union[str, Dict[str, str]]]) -> None:
+        self._assert_type(artifacts, list, "ARTIFACTS")
+        for a in artifacts:
+            if isinstance(a, dict):
+                for k, v in a.items():
+                    self._assert_type(k, str, "ARTIFACTS", "in artifacts")
+                    self._assert_type(v, str, "ARTIFACTS", "in artifacts")
+            else:
+                self._assert_type(a, str, "ARTIFACTS", "in artifacts")
         """Set the artifacts to log for runs.
 
         Args:
@@ -111,12 +119,4 @@ class ExportConstants(AbstractConstants):
             ValueError: If the artifacts are not a list of strings or
                 dictionaries.
         """
-        self._assert_type(artifacts, list, "ARTIFACTS")
-        for a in artifacts:
-            if isinstance(a, dict):
-                for k, v in a.items():
-                    self._assert_type(k, str, "ARTIFACTS", "in artifacts")
-                    self._assert_type(v, str, "ARTIFACTS", "in artifacts")
-            else:
-                self._assert_type(a, str, "ARTIFACTS", "in artifacts")
         self._artifacts = artifacts
