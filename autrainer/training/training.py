@@ -476,15 +476,6 @@ class ModularTaskTrainer:
                 loss = loss.detach()
                 output = output.detach()
                 reduced_loss = loss.mean().item()
-                if self.scheduler and self.scheduler_frequency == "batch":
-                    self.scheduler.step()
-                if self.train_tracker:
-                    self.train_tracker.update(
-                        output,
-                        target,
-                        loss,
-                        sample_idx,
-                    )
                 self.callback_manager.callback(
                     position="cb_on_step_end",
                     trainer=self,
@@ -493,38 +484,6 @@ class ModularTaskTrainer:
                     loss=reduced_loss,
                 )
                 train_loss.append(reduced_loss)
-            if epoch % self.cfg.eval_frequency == 0:
-                if self.scheduler and self.scheduler_frequency == "evaluation":
-                    self.scheduler.step()
-                self.train_timer.stop()
-                if self.train_tracker:
-                    self.train_tracker.save(epoch_folder)
-                train_loss = sum(train_loss) / len(train_loss)
-                self.metrics.loc[epoch, "train_loss"] = train_loss
-                self.dev_timer.start()
-                self.evaluate(
-                    epoch,
-                    epoch_folder,
-                    self.dev_loader,
-                    self.data.df_dev,
-                    tracker=self.dev_tracker,
-                )
-                self.dev_timer.stop()
-                self.callback_manager.callback(
-                    position="cb_on_val_end",
-                    trainer=self,
-                    iteration=epoch,
-                    val_results=self.metrics.loc[epoch].to_dict(),
-                )
-                self.callback_manager.callback(
-                    position="cb_on_iteration_end",
-                    trainer=self,
-                    iteration=epoch,
-                    metrics=self.metrics.loc[epoch].to_dict(),
-                )
-                if epoch < self.cfg.iterations:
-                    train_loss = []
-                    self.train_timer.start()
             self.callback_manager.callback(
                 position="cb_on_loader_exhausted",
                 trainer=self,
