@@ -55,8 +55,6 @@ class ExportConstants(AbstractConstants):
             ValueError: If the logging depth is not an integer or is negative.
         """
         self._assert_type(logging_depth, int, "LOGGING_DEPTH")
-        if logging_depth < 0:
-            raise ValueError("LOGGING_DEPTH must be non-negative.")
         self._logging_depth = logging_depth
 
     @property
