@@ -57,14 +57,12 @@ def preprocess_main(
     dataset["file_handler"] = preprocess["file_handler"]
     # None allows dataset to work with all audio files
     dataset["file_type"] = None
-    dataset["seed"] = 0  # ignored
     dataset["batch_size"] = 8  # ignored
     dataset.pop("criterion")
     dataset.pop("transform")
     features_path = dataset.pop("features_path", None)
     if features_path is None:
         features_path = dataset["path"]
-    features_subdir = dataset["features_subdir"]
 
     dataset["features_subdir"] = None
     data = autrainer.instantiate(dataset)

@@ -61,10 +61,7 @@ class PostprocessScript(AbstractPostprocessScript):
         if not args.aggregate:
             return
         for agg in args.aggregate:
-            for a in agg:
-                if a not in NamingConstants().VALID_AGGREGATIONS:
-                    m = f"Invalid configuration to aggregate: '{a}'."
-                    raise CommandLineError(self.parser, m)
+            pass
 
     def _summarize(self, args: PostprocessArgs) -> None:
         from autrainer.postprocessing import (
