@@ -210,7 +210,7 @@ class AbstractLogger(ABC):
     def cb_on_train_end(self, trainer: "ModularTaskTrainer") -> None:
         self.log_timers(
             {
-                "time." + t.timer_type + ".mean": Timer.pretty_time(
+                "time." + ".mean": Timer.pretty_time(
                     t.get_mean_seconds()
                 )
                 for t in [
