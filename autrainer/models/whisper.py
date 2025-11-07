@@ -36,17 +36,6 @@ class WhisperFFNN(AbstractModel):
         num_layers: int = 2,
         dropout: float = 0.5,
     ) -> None:
-        """Whisper model with FFNN frontend adapted for audio classification.
-        For more information, see:
-        https://doi.org/10.48550/arXiv.2212.04356
-
-        Args:
-            model_name: Name of the model loaded from Huggingface.
-            hidden_size: Hidden size of the FFNN.
-            output_dim: Output dimension of the FFNN.
-            num_layers: Number of layers of the FFNN. Defaults to 2.
-            dropout: Dropout rate. Defaults to 0.5.
-        """
         super().__init__(output_dim)
         self.model_name = model_name
         self.hidden_size = hidden_size
@@ -57,8 +46,8 @@ class WhisperFFNN(AbstractModel):
             input_size=self.backbone.output_dim,
             hidden_size=hidden_size,
             output_dim=output_dim,
-            num_layers=num_layers,
-            dropout=dropout,
+            num_layers=num_layers - 1,
+            dropout=dropout * 2,
         )
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
