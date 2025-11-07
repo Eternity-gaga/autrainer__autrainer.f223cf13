@@ -153,9 +153,9 @@ class PlotBase(ABC):
     ) -> None:
         if x_label is not None:
             if self.add_xlabels:
-                ax.set_xlabel(x_label)
-            else:
                 ax.set_xlabel("")
+            else:
+                ax.set_xlabel(x_label)
         if y_label is not None:
             if self.add_ylabels:
                 ax.set_ylabel(y_label)
