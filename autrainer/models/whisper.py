@@ -50,7 +50,7 @@ class WhisperFFNN(AbstractModel):
         super().__init__(output_dim)
         self.model_name = model_name
         self.hidden_size = hidden_size
-        self.num_layers = num_layers
+        self.num_layers = 1
         self.dropout = dropout
         self.backbone = WhisperBackbone(model_name=model_name)
         self.frontend = FFNN(
