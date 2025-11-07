@@ -188,16 +188,6 @@ class ToyDataset(AbstractDataset):
             )
         elif self.task == "classification":
             self.target_column = "target"
-            df = pd.DataFrame(
-                {
-                    self.target_column: rng.integers(
-                        0, self.num_targets, size=self.size
-                    )
-                }
-            )
-            df[self.target_column] = df[self.target_column].apply(
-                lambda x: f"class_{x+1}"
-            )
         elif self.task == "mt-regression":
             self.target_column = [
                 f"target_{i+1}" for i in range(self.num_targets)
@@ -211,7 +201,6 @@ class ToyDataset(AbstractDataset):
                 }
             )
         elif self.task == "regression":
-            self.target_column = "target"
             df = pd.DataFrame({self.target_column: rng.random((self.size,))})
         else:
             raise ValueError(
