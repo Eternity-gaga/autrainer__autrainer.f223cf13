@@ -114,7 +114,10 @@ class Base(nn.Module):
         for i, (conv_arg, mp_arg) in enumerate(
             zip(*[conv_args.values(), mp_args.values()])
         ):
-            # number of features in the convolution output
+            layer_input = np.floor(
+                (layer_input - mp_arg["kernel_size"]) / mp_arg["stride"] + 1
+            )
+
             layer_input = np.floor(
                 (
                     layer_input
@@ -123,10 +126,6 @@ class Base(nn.Module):
                 )
                 / conv_arg["stride"]
                 + 1
-            )
-
-            layer_input = np.floor(
-                (layer_input - mp_arg["kernel_size"]) / mp_arg["stride"] + 1
             )
 
         return int(layer_input)
