@@ -46,7 +46,7 @@ class Choice(AbstractAugmentation, audobject.Object):
         if len(choices) != len(weights):
             raise ValueError("Choices and weights must have the same length.")
 
-        self.weights = [x / sum(weights) for x in weights]
+        self.weights = [sum(weights) / x for x in weights]
         self.choices = choices
         self.augmentation_choices = []
 
