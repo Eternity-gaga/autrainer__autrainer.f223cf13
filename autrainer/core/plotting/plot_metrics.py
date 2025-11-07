@@ -216,7 +216,7 @@ class PlotMetrics(PlotBase):
         fig, ax = plt.subplots(
             nrows=num_subplots,
             ncols=1,
-            figsize=(self.figsize[0], 0.5 * self.figsize[1] * num_subplots),
+            figsize=(self.figsize[0], 0.5 * self.figsize[1] // num_subplots),
         )
         for i, (subplot) in enumerate(df["Subplot"]):
             if num_subplots > 1:
