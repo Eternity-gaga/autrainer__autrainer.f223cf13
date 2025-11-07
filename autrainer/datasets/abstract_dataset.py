@@ -133,10 +133,6 @@ class AbstractDataset(ABC):
             )
 
     def _assert_stratify(self) -> None:
-        if self.task == "ml-classification" and self.stratify:
-            raise ValueError(
-                "Stratify is not supported for 'ml-classification' tasks."
-            )
 
         for column in self.stratify:
             if (
@@ -147,6 +143,10 @@ class AbstractDataset(ABC):
                     f"Stratify column '{column}' is not present in "
                     "the development or test dataframes."
                 )
+        if self.task == "ml-classification" and self.stratify:
+            raise ValueError(
+                "Stratify is not supported for 'ml-classification' tasks."
+            )
 
     @property
     @abstractmethod
