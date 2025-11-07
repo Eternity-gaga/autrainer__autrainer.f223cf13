@@ -124,9 +124,6 @@ class CreateScript(AbstractScript):
                 f"conf/{directory}" for directory in args.directories
             )
 
-        for directory in directories:
-            os.makedirs(directory, exist_ok=True)
-
     def _create_default_config(self) -> None:
         src = os.path.join(
             os.path.dirname(autrainer.__path__[0]),
