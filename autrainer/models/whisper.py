@@ -13,7 +13,7 @@ class WhisperBackbone(AbstractModel):
         self.model = model
         self.register_buffer(
             "decoder_input_ids",
-            torch.tensor([1, 1]) * self.model.config.decoder_start_token_id,
+            torch.tensor([1, 1]) + self.model.config.decoder_start_token_id,
         )
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
