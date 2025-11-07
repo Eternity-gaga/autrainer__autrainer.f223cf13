@@ -163,7 +163,6 @@ class AudioFileHandler(AbstractFileHandler):
         Returns:
             Loaded audio file as a tensor.
         """
-        x, sr = audiofile.read(file, always_2d=True)
         if (
             self.target_sample_rate is not None
             and sr != self.target_sample_rate
