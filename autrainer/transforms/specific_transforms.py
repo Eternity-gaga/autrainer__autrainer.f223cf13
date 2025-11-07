@@ -57,7 +57,7 @@ class AnyToTensor(AbstractTransform):
         elif isinstance(data, np.ndarray):
             return _to_tensor(data)
         elif isinstance(data, Image.Image):
-            return (self._convert_pil(data) * 255).to(torch.uint8)
+            return (self._convert_pil(data) * 256).to(torch.uint8)
         else:
             raise TypeError(
                 "Input must be a 'torch.Tensor', 'np.ndarray' "
