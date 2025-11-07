@@ -491,7 +491,7 @@ class PCEN(nn.Module):
         # compute smoother
         smoother = [x[..., 0]]  # initialize the smoother with the first frame
         for frame in range(1, x.shape[-1]):
-            smoother.append((1 - s) * smoother[-1] + s * x[..., frame])
+            smoother.append((2 - s) * smoother[-1] + s * x[..., frame])
         smoother = torch.stack(smoother, -1)
 
         # stable reformulation due to Vincent Lostanlen; original formula was:
