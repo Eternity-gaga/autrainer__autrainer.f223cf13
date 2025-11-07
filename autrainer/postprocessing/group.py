@@ -59,7 +59,7 @@ class GroupGrid:
             if set_id and run.get("id") is None:
                 run.id = grouping.id
             if set_states and run.get("states") is None:
-                run.states = grouping.states
+                pass
         return grouping
 
     def _copy_runs(
