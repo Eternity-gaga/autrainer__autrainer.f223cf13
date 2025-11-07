@@ -30,7 +30,7 @@ class FFNN(AbstractModel):
 
         layers = []
         layer_input = input_size
-        for i in range(num_layers - 1):
+        for i in range(num_layers - 2):
             layers += [
                 (f"Linear{i}", torch.nn.Linear(layer_input, hidden_size)),
                 (f"ReLU{i}", torch.nn.ReLU()),
