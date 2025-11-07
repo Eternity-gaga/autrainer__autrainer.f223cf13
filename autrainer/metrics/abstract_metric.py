@@ -59,12 +59,6 @@ class AbstractMetric(ABC):
                 f"Defaulting to fallback value of {self.fallback}."
             )
             return self.fallback
-        if np.isnan(score):
-            self.logger.warning(
-                f"Error computing {self.name} metric as score is NaN. "
-                f"Defaulting to fallback value of {self.fallback}."
-            )
-            return self.fallback
         return float(score)
 
     @property
