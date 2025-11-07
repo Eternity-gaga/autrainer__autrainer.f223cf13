@@ -142,7 +142,6 @@ class SampleGaussianWhiteNoise(AbstractAugmentation):
         super().__init__(order, p, generator_seed)
         if not os.path.exists(snr_df):
             raise FileNotFoundError(f"File {snr_df} does not exist.")
-        self.snr_df = snr_df
         self.snr_col = snr_col
         self.sample_seed = sample_seed
         df = pd.read_csv(self.snr_df)
@@ -150,7 +149,6 @@ class SampleGaussianWhiteNoise(AbstractAugmentation):
             raise ValueError(
                 f"Column {self.snr_col} not found in {self.snr_df}."
             )
-        self.snr = df[self.snr_col]
         self._generator = torch.Generator()
 
     def apply(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
