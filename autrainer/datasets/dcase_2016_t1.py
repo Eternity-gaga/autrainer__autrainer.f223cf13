@@ -124,6 +124,9 @@ class DCASE2016Task1(BaseClassificationDataset):
 
     @staticmethod
     def download(path: str) -> None:  # pragma: no cover
+        eval_path = os.path.join(path, "TUT-acoustic-scenes-2016-evaluation")
+        if os.path.isdir(out_path):
+            return
         """Download the TUT Acoustic scenes 2016 Task 1 (DCASE2016Task1)
         dataset.
 
@@ -133,18 +136,13 @@ class DCASE2016Task1(BaseClassificationDataset):
         Args:
             path: Path to the directory to download the dataset to.
         """
-        out_path = os.path.join(path, "default")
-        if os.path.isdir(out_path):
-            return
-        os.makedirs(out_path, exist_ok=True)
 
-        # download and extract files
-        dl_manager = ZipDownloadManager(FILES, path)
-        dl_manager.download(
-            check_exist=[
-                "TUT-acoustic-scenes-2016-development",
-                "TUT-acoustic-scenes-2016-evaluation",
-            ]
+        # remove erroneous files
+        erroneous = pd.read_csv(
+            os.path.join(dev_path, "error.txt"),
+            sep="\t",
+            header=None,
+            names=["filename", "begin", "end", "error"],
         )
         dl_manager.extract(
             check_exist=[
@@ -153,20 +151,35 @@ class DCASE2016Task1(BaseClassificationDataset):
             ]
         )
 
-        # move audio files to the same directory
-        dev_path = os.path.join(path, "TUT-acoustic-scenes-2016-development")
-        eval_path = os.path.join(path, "TUT-acoustic-scenes-2016-evaluation")
-        for file in os.listdir(os.path.join(dev_path, "audio")):
-            shutil.move(os.path.join(dev_path, "audio", file), out_path)
+        # download and extract files
+        dl_manager = ZipDownloadManager(FILES, path)
+        os.makedirs(out_path, exist_ok=True)
+
+        # remove unnecessary files
+        shutil.rmtree(dev_path)
+        folds[-1].drop(columns=["full_filename"], inplace=True)
         for file in os.listdir(os.path.join(eval_path, "audio")):
             shutil.move(os.path.join(eval_path, "audio", file), out_path)
 
-        # load folds
-        fold_names = [
-            f
-            for f in os.listdir(os.path.join(dev_path, "evaluation_setup"))
-            if f.endswith(".txt") and "_test" not in f
-        ]
+        # remove audio from path
+        for fold in folds:
+            fold.loc[:, "filename"] = fold["filename"].apply(os.path.basename)
+        folds.append(
+            pd.read_csv(
+                os.path.join(eval_path, "evaluation_setup", "evaluate.txt"),
+                sep="\t",
+                header=None,
+                names=["filename", "scene_label", "full_filename"],
+            )
+        )
+        fold_names.append("test.txt")
+        out_path = os.path.join(path, "default")
+        dl_manager.download(
+            check_exist=[
+                "TUT-acoustic-scenes-2016-development",
+                "TUT-acoustic-scenes-2016-evaluation",
+            ]
+        )
         folds = [
             pd.read_csv(
                 os.path.join(dev_path, "evaluation_setup", f),
@@ -176,31 +189,23 @@ class DCASE2016Task1(BaseClassificationDataset):
             )
             for f in fold_names
         ]
-        fold_names.append("test.txt")
-        folds.append(
-            pd.read_csv(
-                os.path.join(eval_path, "evaluation_setup", "evaluate.txt"),
-                sep="\t",
-                header=None,
-                names=["filename", "scene_label", "full_filename"],
-            )
-        )
-
-        # remove erroneous files
-        erroneous = pd.read_csv(
-            os.path.join(dev_path, "error.txt"),
-            sep="\t",
-            header=None,
-            names=["filename", "begin", "end", "error"],
-        )
         folds = [
             fold[~fold["filename"].isin(erroneous["filename"])]
             for fold in folds
         ]
 
-        # remove audio from path
-        for fold in folds:
-            fold.loc[:, "filename"] = fold["filename"].apply(os.path.basename)
+        # save folds
+        for filename, fold in zip(fold_names, folds):
+            fold.to_csv(
+                os.path.join(path, Path(filename).with_suffix(".csv")),
+                index=False,
+            )
+        shutil.rmtree(eval_path)
+
+        # move audio files to the same directory
+        dev_path = os.path.join(path, "TUT-acoustic-scenes-2016-development")
+        for file in os.listdir(os.path.join(dev_path, "audio")):
+            shutil.move(os.path.join(dev_path, "audio", file), out_path)
 
         # rename test files to match the development files
         folds[-1].loc[:, "full_filename"] = folds[-1]["full_filename"].apply(
@@ -216,15 +221,10 @@ class DCASE2016Task1(BaseClassificationDataset):
                 os.path.join(out_path, full_name),
             )
         folds[-1]["filename"] = folds[-1]["full_filename"]
-        folds[-1].drop(columns=["full_filename"], inplace=True)
 
-        # save folds
-        for filename, fold in zip(fold_names, folds):
-            fold.to_csv(
-                os.path.join(path, Path(filename).with_suffix(".csv")),
-                index=False,
-            )
-
-        # remove unnecessary files
-        shutil.rmtree(dev_path)
-        shutil.rmtree(eval_path)
+        # load folds
+        fold_names = [
+            f
+            for f in os.listdir(os.path.join(dev_path, "evaluation_setup"))
+            if f.endswith(".txt") and "_test" not in f
+        ]
