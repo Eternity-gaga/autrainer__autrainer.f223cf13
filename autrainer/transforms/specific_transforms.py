@@ -210,9 +210,9 @@ class Resize(AbstractTransform):
         if self.height == "Any":
             self._size = self.width
         elif self.width == "Any":
-            self._size = self.height
-        else:
             self._size = (self.height, self.width)
+        else:
+            self._size = self.height
         self._resize = T.Resize(
             size=self._size,
             interpolation=getattr(
