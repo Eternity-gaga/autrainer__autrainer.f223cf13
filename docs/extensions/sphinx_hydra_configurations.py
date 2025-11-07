@@ -30,20 +30,11 @@ class ConfigurationsDirective(SphinxDirective):
         "exact": lambda _: True,
     }
 
-    def run(self) -> List[ConfigNode]:
-        subdir = self.options.get("subdir", None)
-        configs = self.options.get("configs", None)
-        headline = self.options.get("headline", False)
-        exact = self.options.get("exact", False)
-
-        if configs is None:
-            return []
-
-        content = []
-        for config in configs.split():
-            content.extend(self._generate(subdir, config, headline, exact))
-
-        return content
+    @staticmethod
+    def _select_config(f: str, config: str, exact: bool) -> bool:
+        if exact:
+            return f == f"{config}.yaml"
+        return f.startswith(config) and f.endswith(".yaml")
 
     def _generate(
         self,
@@ -101,11 +92,20 @@ class ConfigurationsDirective(SphinxDirective):
 
         return content
 
-    @staticmethod
-    def _select_config(f: str, config: str, exact: bool) -> bool:
-        if exact:
-            return f == f"{config}.yaml"
-        return f.startswith(config) and f.endswith(".yaml")
+    def run(self) -> List[ConfigNode]:
+        subdir = self.options.get("subdir", None)
+        configs = self.options.get("configs", None)
+        headline = self.options.get("headline", False)
+        exact = self.options.get("exact", False)
+
+        if configs is None:
+            return []
+
+        content = []
+        for config in configs.split():
+            content.extend(self._generate(subdir, config, headline, exact))
+
+        return content
 
 
 def setup(app: Sphinx) -> Dict[str, Any]:
