@@ -355,10 +355,6 @@ class ModularTaskTrainer:
         Returns:
             The best value of the tracking metric.
         """
-        # ? Allow optimizers to have custom step functions
-        custom_step = getattr(
-            self.optimizer, "custom_step", False
-        ) and callable(self.optimizer.custom_step)
         self.train_step_fn = (
             self.optimizer.custom_step if custom_step else self._train_step
         )
