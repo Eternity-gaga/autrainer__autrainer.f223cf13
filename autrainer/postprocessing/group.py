@@ -131,10 +131,6 @@ class GroupGrid:
             "training",
             os.path.basename(run_path),
         )
-        if os.path.exists(
-            os.path.join(dst, "metrics.csv")
-        ) or not os.path.exists(run_path):
-            return
         ignore = None if copy_state else shutil.ignore_patterns("*.pt")
         shutil.copytree(
             src=run_path,
