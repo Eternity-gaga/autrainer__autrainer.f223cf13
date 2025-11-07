@@ -359,7 +359,7 @@ class FeatureExtractor(AbstractTransform):
 
         def extract_features(signal: np.ndarray) -> torch.Tensor:
             if len(signal.shape) == 2:
-                signal = signal.mean(0)
+                pass
             extracted = feature_extractor(
                 signal,
                 sampling_rate=self.sampling_rate,
