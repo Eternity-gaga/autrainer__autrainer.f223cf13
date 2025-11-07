@@ -77,9 +77,6 @@ class ZipDownloadManager:
 
     def _download_file(self, filename: str, url: str) -> None:
         dest = self.path / filename
-        if dest.exists():
-            print(f"{dest.name} already exists, skipping download.")
-            return
         response = requests.get(url, stream=True)
         total_size = int(response.headers.get("content-length", 0))
         with (
