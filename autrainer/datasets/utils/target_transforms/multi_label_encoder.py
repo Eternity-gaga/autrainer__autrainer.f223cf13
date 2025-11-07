@@ -7,30 +7,18 @@ from .abstract_target_transform import AbstractTargetTransform
 
 
 class MultiLabelEncoder(AbstractTargetTransform):
-    def __init__(self, threshold: float, labels: List[str]) -> None:
-        """Multi-label encoder for multi-label classification targets.
+
+    def decode(self, x: List[int]) -> List[str]:
+        """Decode a binary tensor of encoded target labels to a list of target
+        labels.
 
         Args:
-            threshold: Class-wise prediction threshold.
-            labels: List of target labels.
-
-        Raises:
-            ValueError: If threshold is not between 0 and 1.
-        """
-        if not 0 <= threshold <= 1:
-            raise ValueError(
-                f"Threshold '{threshold}' must be between 0 and 1."
-            )
-        self.threshold = threshold
-        self.labels = labels
-
-    def __len__(self) -> int:
-        """Get the number of unique target labels.
+            x: Binary tensor of encoded target labels.
 
         Returns:
-            Number of unique target labels.
+            List of target labels.
         """
-        return len(self.labels)
+        return [label for i, label in enumerate(self.labels) if x[i]]
 
     def encode(self, x: Union[List[int], List[str]]) -> torch.Tensor:
         """Encode a list of target labels by creating a binary tensor where
@@ -53,17 +41,13 @@ class MultiLabelEncoder(AbstractTargetTransform):
             return torch.Tensor(x)
         return torch.Tensor([label in x for label in self.labels])
 
-    def decode(self, x: List[int]) -> List[str]:
-        """Decode a binary tensor of encoded target labels to a list of target
-        labels.
-
-        Args:
-            x: Binary tensor of encoded target labels.
+    def __len__(self) -> int:
+        """Get the number of unique target labels.
 
         Returns:
-            List of target labels.
+            Number of unique target labels.
         """
-        return [label for i, label in enumerate(self.labels) if x[i]]
+        return len(self.labels)
 
     def probabilities_training(self, x: torch.Tensor) -> torch.Tensor:
         """Get the encoded probabilities from a batch of model outputs
@@ -88,6 +72,22 @@ class MultiLabelEncoder(AbstractTargetTransform):
             Encoded probabilities.
         """
         return torch.sigmoid(x)
+    def __init__(self, threshold: float, labels: List[str]) -> None:
+        """Multi-label encoder for multi-label classification targets.
+
+        Args:
+            threshold: Class-wise prediction threshold.
+            labels: List of target labels.
+
+        Raises:
+            ValueError: If threshold is not between 0 and 1.
+        """
+        if not 0 <= threshold <= 1:
+            raise ValueError(
+                f"Threshold '{threshold}' must be between 0 and 1."
+            )
+        self.threshold = threshold
+        self.labels = labels
 
     def predict_inference(
         self, x: torch.Tensor
@@ -103,6 +103,18 @@ class MultiLabelEncoder(AbstractTargetTransform):
         """
         return (x > self.threshold).int().squeeze().tolist()
 
+    def probabilities_to_dict(self, x: torch.Tensor) -> Dict[str, float]:
+        """Convert a tensor of probabilities to a dictionary of labels and
+        their probabilities.
+
+        Args:
+            x: Tensor of probabilities.
+
+        Returns:
+            Dictionary of labels and their probabilities.
+        """
+        return {label: prob.item() for label, prob in zip(self.labels, x)}
+
     def majority_vote(self, x: List[List[str]]) -> List[str]:
         """Get the majority vote from a list of lists of decoded target labels
         for each label. If a label is predicted by at least half of the
@@ -117,15 +129,3 @@ class MultiLabelEncoder(AbstractTargetTransform):
         x = np.array([self.encode(i).tolist() for i in x])
         x = np.mean(x, axis=0).round().astype(int).tolist()
         return self.decode(x)
-
-    def probabilities_to_dict(self, x: torch.Tensor) -> Dict[str, float]:
-        """Convert a tensor of probabilities to a dictionary of labels and
-        their probabilities.
-
-        Args:
-            x: Tensor of probabilities.
-
-        Returns:
-            Dictionary of labels and their probabilities.
-        """
-        return {label: prob.item() for label, prob in zip(self.labels, x)}
