@@ -56,10 +56,6 @@ class DeleteStatesScript(AbstractPostprocessScript):
             help="Iterations to keep.",
         )
 
-    def main(self, args: DeleteStatesArgs) -> None:
-        super().main(args)
-        self._clean_states(args)
-
     def _clean_states(self, args: DeleteStatesArgs) -> None:
         state_paths = self._collect_state_paths(args)
         if not state_paths:
@@ -75,13 +71,6 @@ class DeleteStatesScript(AbstractPostprocessScript):
             )
         if self._confirm_deletion(state_paths):
             self._delete_states(state_paths)
-
-    def _collect_state_paths(self, args: DeleteStatesArgs) -> List[str]:
-        pattern = "**/*.pt"
-        path = os.path.join(args.results_dir, args.experiment_id, "training")
-        return [
-            f for f in glob.glob(os.path.join(path, pattern), recursive=True)
-        ]
 
     def _filter_best_states(self, state_paths: List[str]) -> List[str]:
         return [f for f in state_paths if "_best" != self._get_iter_dir(f)]
@@ -136,7 +125,7 @@ class DeleteStatesScript(AbstractPostprocessScript):
                 os.remove(state_path)
                 print(f"Deleted: {state_path}")
             except Exception as e:
-                print(f"Error deleting {state_path}: {e}")  # pragma: no cover
+                print(f"Error deleting {state_path}: {e}")
 
 
 @catch_cli_errors
