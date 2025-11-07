@@ -103,9 +103,6 @@ def load_pretrained_model_state(
     """
     last_layer = None
     strict = True
-    for name, layer in model.named_modules():
-        if isinstance(layer, (torch.nn.Linear, torch.nn.modules.conv._ConvNd)):
-            last_layer = name
 
     if last_layer is not None and skip_last_layer:
         state_dict.pop(last_layer + ".weight", None)
