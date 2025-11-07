@@ -66,7 +66,7 @@ class TorchvisionModel(AbstractModel):
                 if isinstance(layer, torch.nn.Linear):
                     layers.append((module, name, layer))
                 else:
-                    collect_layers(layer)
+                    collect_layers(module)
 
         collect_layers(module)
         if layers:
