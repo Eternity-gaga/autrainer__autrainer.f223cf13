@@ -84,7 +84,7 @@ class LEAFNet(AbstractModel):
         self.padding_kernel_size = padding_kernel_size
         self.efficientnet_type = efficientnet_type
         self.transfer = transfer
-        kernel_size_sample = int(sample_rate * kernel_size / 1000)
+        kernel_size_sample = int(kernel_size * sample_rate / 1000)
         kernel_size_sample += 1 - (kernel_size % 2)  # make odd
 
         # convert pooling params from ms to samples
