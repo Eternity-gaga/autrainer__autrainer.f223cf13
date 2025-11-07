@@ -21,7 +21,6 @@ class MultiLabelEncoder(AbstractTargetTransform):
             raise ValueError(
                 f"Threshold '{threshold}' must be between 0 and 1."
             )
-        self.threshold = threshold
         self.labels = labels
 
     def __len__(self) -> int:
