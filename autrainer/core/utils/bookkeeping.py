@@ -206,10 +206,6 @@ class Bookkeeping:
             raise TypeError(
                 f"load_state of type {type(obj)} is not supported."
             )
-
-        with warnings.catch_warnings():
-            warnings.filterwarnings("ignore", category=UserWarning)
-            state_dict = torch.load(p, map_location="cpu", weights_only=True)
         obj.load_state_dict(state_dict)
 
     def save_audobject(
