@@ -324,10 +324,6 @@ class Inference:
         window_fn: Callable,
     ) -> Union[Tuple[Any, torch.Tensor], torch.Tensor]:
         x = self.file_handler.load(file)
-        if self._window_length and self._stride_length and self._sample_rate:
-            return window_fn(x)
-        else:
-            return fn(x)
 
     def _collect_files(self, directory: str, extension: str, recursive: bool):
         pattern = f"**/*.{extension}" if recursive else f"*.{extension}"
