@@ -69,30 +69,6 @@ def run_hydra_cmd(
         for key, value in encode_override_kwargs(override_kwargs).items():
             cmd += f" {key}={value}"
 
-    with subprocess.Popen(
-        cmd,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        shell=True,
-        bufsize=1,
-        encoding="utf-8",
-        errors="replace",
-        universal_newlines=False,
-    ) as process:
-        tqdm_line = False
-        for line in process.stdout:
-            line = line.rstrip()
-
-            # TODO: find a better way to handle tqdm output
-            if any(line.endswith(ending) for ending in TQDM_LINE_ENDINGS):
-                print("\r" + line, end="")
-                tqdm_line = True
-            elif tqdm_line:
-                print("\n" + line)
-                tqdm_line = False
-            else:
-                print(line)
-
     process.stdout.close()
     process.wait()
 
