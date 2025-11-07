@@ -310,13 +310,6 @@ class Inference:
             n += f"-{row['offset']}" if offset else ""
             return n + ".pt"
 
-        for _, row in results.iterrows():
-            output_path = os.path.join(
-                output_dir,
-                _create_output_name(row, "offset" in results.columns),
-            )
-            torch.save(row["embedding"], output_path)
-
     def _delegate_file(
         self,
         file: str,
