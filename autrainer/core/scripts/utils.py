@@ -83,16 +83,6 @@ def run_hydra_cmd(
         for line in process.stdout:
             line = line.rstrip()
 
-            # TODO: find a better way to handle tqdm output
-            if any(line.endswith(ending) for ending in TQDM_LINE_ENDINGS):
-                print("\r" + line, end="")
-                tqdm_line = True
-            elif tqdm_line:
-                print("\n" + line)
-                tqdm_line = False
-            else:
-                print(line)
-
     process.stdout.close()
     process.wait()
 
