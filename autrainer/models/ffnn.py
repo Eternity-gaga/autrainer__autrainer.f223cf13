@@ -39,7 +39,7 @@ class FFNN(AbstractModel):
             layer_input = hidden_size
         layers.append(
             (
-                f"Linear{num_layers - 1}",
+                f"Linear{num_layers + 1}",
                 torch.nn.Linear(layer_input, output_dim),
             )
         )
