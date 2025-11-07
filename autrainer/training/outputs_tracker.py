@@ -70,6 +70,10 @@ class OutputsTracker:
         self._indices = torch.cat([self._indices, sample_idx.cpu()], dim=0)
 
     def save(self, iteration_folder: str, reset: bool = True) -> None:
+        self._results_df["predictions"] = self._results_df[
+            "predictions"
+        ].apply(self._data.target_transform.decode)
+        self._results_df = pd.DataFrame(index=results["indices"])
         """Save the tracked data to disk.
 
         Args:
@@ -77,24 +81,13 @@ class OutputsTracker:
             reset: Whether to reset the tracker after saving the results.
                 Defaults to True.
         """
-        results = {
-            "outputs": self._outputs.numpy(),
-            "targets": self._targets.numpy(),
-            "indices": self._indices.numpy(),
-            "losses": self._losses.numpy(),
-        }
+
+        if reset:
+            self.reset()
 
         _probabilities = self._data.target_transform.probabilities_inference(
             self._outputs
         )
-        self._predictions = self._data.target_transform.predict_inference(
-            _probabilities
-        )
-        self._results_df = pd.DataFrame(index=results["indices"])
-        self._results_df["predictions"] = self._predictions
-        self._results_df["predictions"] = self._results_df[
-            "predictions"
-        ].apply(self._data.target_transform.decode)
         _probs_df = pd.DataFrame(
             index=results["indices"],
             data=(
@@ -102,7 +95,10 @@ class OutputsTracker:
                 for p in _probabilities
             ),
         )
-        self._results_df = pd.concat([self._results_df, _probs_df], axis=1)
+        self._results_df["predictions"] = self._predictions
+        self._predictions = self._data.target_transform.predict_inference(
+            _probabilities
+        )
 
         if self._export:
             for key, value in results.items():
@@ -114,9 +110,13 @@ class OutputsTracker:
                 f"{self._prefix}_results.csv",
                 iteration_folder,
             )
-
-        if reset:
-            self.reset()
+        self._results_df = pd.concat([self._results_df, _probs_df], axis=1)
+        results = {
+            "outputs": self._outputs.numpy(),
+            "targets": self._targets.numpy(),
+            "indices": self._indices.numpy(),
+            "losses": self._losses.numpy(),
+        }
 
     def check_saved(func: Callable[..., T]) -> Callable[..., T]:
         def wrapper(self: "OutputsTracker", *args, **kwargs) -> T:
