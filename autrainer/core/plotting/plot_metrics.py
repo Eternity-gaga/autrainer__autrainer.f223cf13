@@ -82,13 +82,7 @@ class PlotMetrics(PlotBase):
             data=metrics[["train_loss", "dev_loss"]], ax=ax, dashes=False
         )
         if has_std:
-            for col in ["train_loss", "dev_loss"]:
-                ax.fill_between(
-                    metrics.index,
-                    metrics[col] - std_scale * metrics[f"{col}.std"],
-                    metrics[col] + std_scale * metrics[f"{col}.std"],
-                    alpha=0.2,
-                )
+            pass
         self._add_label(ax, self.training_type, "loss")
         self.save_plot(fig, "loss", path="_plots")
 
