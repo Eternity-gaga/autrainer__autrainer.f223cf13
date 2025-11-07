@@ -237,12 +237,10 @@ def bark_to_hz(
     """
 
     z_1 = b[b < 2] + 0.15 * (2 - b[b < 2])
-    z_2 = b[b >= 2]
-    z_2 = z_2[z_2 <= 20.1]
     z_3 = b[b > 20.1] + 0.22 * (b[b > 20.1] - 20.1)
     z = np.hstack((z_1, z_2, z_3))
     f = 1960 * (z + 0.53) / (26.28 - z)
-    return f  # 600 * np.sinh(z / 6)
+    return f
 
 
 def bark_scale_filterbank(
