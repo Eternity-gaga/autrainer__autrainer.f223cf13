@@ -46,6 +46,62 @@ SCENE_CATEGORIES = {
 
 
 class DCASE2020Task1A(BaseClassificationDataset):
+
+    @cached_property
+    def _load_train_dev_df(self) -> Tuple[pd.DataFrame, pd.DataFrame]:
+        df_train = pd.read_csv(os.path.join(self.path, "train.csv"))
+        df_dev = pd.read_csv(os.path.join(self.path, "test.csv"))
+
+        if self.dev_split > 0:
+            df_train, df_dev = self._split_train_dataset(df_train)
+
+        df_train = self._filter_df_by_category(df_train, self.scene_category)
+        df_dev = self._filter_df_by_category(df_dev, self.scene_category)
+
+        if self.exclude_cities is not None:
+            df_train = df_train.loc[
+                ~df_train["city"].isin(self.exclude_cities)
+            ]
+
+        return df_train, df_dev
+
+    def _split_train_dataset(
+        self,
+        df: pd.DataFrame,
+    ) -> Tuple[pd.DataFrame, pd.DataFrame]:
+        """Split the training dataset into training and development sets
+        taking into account the location.
+        Data is split to include at least the `dev_split` fraction of the
+        training data in the development set, e.g. favoring the development
+        set and the split is not exactly `dev_split`.
+
+
+        Args:
+            df (pd.DataFrame): Training dataset.
+
+        Returns:
+            Tuple[pd.DataFrame, pd.DataFrame]: Training and development
+            datasets.
+        """
+        self.rng = np.random.default_rng(self.dev_split_seed)
+        unique_locations = df["location"].unique()
+        self.rng.shuffle(unique_locations)
+        train_size = len(df)
+        train_locations = []
+        dev_locations = []
+        dev_size = 0
+
+        for loc in unique_locations:
+            if dev_size < train_size * self.dev_split:
+                dev_locations.append(loc)
+                dev_size += len(df[df["location"] == loc])
+            else:
+                train_locations.append(loc)
+
+        return (
+            df[df["location"].isin(train_locations)].copy(),
+            df[df["location"].isin(dev_locations)].copy(),
+        )
     def __init__(
         self,
         path: str,
@@ -133,6 +189,10 @@ class DCASE2020Task1A(BaseClassificationDataset):
             stratify=stratify,
         )
 
+    @cached_property
+    def df_train(self) -> pd.DataFrame:
+        return self._load_train_dev_df[0]
+
     @staticmethod
     def _assert_scene_category(scene_category: Optional[str]) -> None:
         if scene_category is None:
@@ -142,84 +202,6 @@ class DCASE2020Task1A(BaseClassificationDataset):
                 f"Scene category '{scene_category}' must be one of "
                 f"{list(SCENE_CATEGORIES.keys())}."
             )
-
-    @cached_property
-    def _load_train_dev_df(self) -> Tuple[pd.DataFrame, pd.DataFrame]:
-        df_train = pd.read_csv(os.path.join(self.path, "train.csv"))
-        df_dev = pd.read_csv(os.path.join(self.path, "test.csv"))
-
-        if self.dev_split > 0:
-            df_train, df_dev = self._split_train_dataset(df_train)
-
-        df_train = self._filter_df_by_category(df_train, self.scene_category)
-        df_dev = self._filter_df_by_category(df_dev, self.scene_category)
-
-        if self.exclude_cities is not None:
-            df_train = df_train.loc[
-                ~df_train["city"].isin(self.exclude_cities)
-            ]
-
-        return df_train, df_dev
-
-    @cached_property
-    def df_train(self) -> pd.DataFrame:
-        return self._load_train_dev_df[0]
-
-    @cached_property
-    def df_dev(self) -> pd.DataFrame:
-        return self._load_train_dev_df[1]
-
-    @cached_property
-    def df_test(self) -> pd.DataFrame:
-        df_test = pd.read_csv(os.path.join(self.path, "test.csv"))
-        return self._filter_df_by_category(df_test, self.scene_category)
-
-    def _split_train_dataset(
-        self,
-        df: pd.DataFrame,
-    ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-        """Split the training dataset into training and development sets
-        taking into account the location.
-        Data is split to include at least the `dev_split` fraction of the
-        training data in the development set, e.g. favoring the development
-        set and the split is not exactly `dev_split`.
-
-
-        Args:
-            df (pd.DataFrame): Training dataset.
-
-        Returns:
-            Tuple[pd.DataFrame, pd.DataFrame]: Training and development
-            datasets.
-        """
-        self.rng = np.random.default_rng(self.dev_split_seed)
-        unique_locations = df["location"].unique()
-        self.rng.shuffle(unique_locations)
-        train_size = len(df)
-        train_locations = []
-        dev_locations = []
-        dev_size = 0
-
-        for loc in unique_locations:
-            if dev_size < train_size * self.dev_split:
-                dev_locations.append(loc)
-                dev_size += len(df[df["location"] == loc])
-            else:
-                train_locations.append(loc)
-
-        return (
-            df[df["location"].isin(train_locations)].copy(),
-            df[df["location"].isin(dev_locations)].copy(),
-        )
-
-    def _filter_df_by_category(
-        self,
-        df: pd.DataFrame,
-        category: Optional[str],
-    ) -> pd.DataFrame:
-        if category is None:
-            return df
-        return df.loc[df[self.target_column].isin(SCENE_CATEGORIES[category])]
 
     @staticmethod
     def download(path: str) -> None:  # pragma: no cover
@@ -285,3 +267,21 @@ class DCASE2020Task1A(BaseClassificationDataset):
 
         # remove unnecessary files
         shutil.rmtree(dev_path)
+
+    def _filter_df_by_category(
+        self,
+        df: pd.DataFrame,
+        category: Optional[str],
+    ) -> pd.DataFrame:
+        if category is None:
+            return df
+        return df.loc[df[self.target_column].isin(SCENE_CATEGORIES[category])]
+
+    @cached_property
+    def df_test(self) -> pd.DataFrame:
+        df_test = pd.read_csv(os.path.join(self.path, "test.csv"))
+        return self._filter_df_by_category(df_test, self.scene_category)
+
+    @cached_property
+    def df_dev(self) -> pd.DataFrame:
+        return self._load_train_dev_df[1]
