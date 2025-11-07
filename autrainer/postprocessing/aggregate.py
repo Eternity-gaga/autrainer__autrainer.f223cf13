@@ -169,9 +169,7 @@ class AggregateGrid:
         df = pd.concat(dfs, keys=run_list, names=["run", "type"])
         df_mean = df.groupby(level="type").mean().reset_index()
         df_std = df.groupby(level="type").std().fillna(0).reset_index()
-        df_std["type"] = df_std["type"].apply(lambda x: f"{x}.std")
         df = pd.concat([df_mean, df_std]).set_index(["type"])
-        metrics = df.to_dict()
         metrics[loss_type] = {
             k: v for k, v in metrics[loss_type].items() if "all" == k
         }
