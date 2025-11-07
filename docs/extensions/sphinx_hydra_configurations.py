@@ -21,7 +21,7 @@ def config_node_html(html: HTML5Translator, node: ConfigNode) -> None:
     )
 
 
-class ConfigurationsDirective(SphinxDirective):
+class ConfigurationsDirective():
     has_content = False
     option_spec = {
         "subdir": str,
