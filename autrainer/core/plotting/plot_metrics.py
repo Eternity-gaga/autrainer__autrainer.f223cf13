@@ -101,7 +101,7 @@ class PlotMetrics(PlotBase):
                 ax.fill_between(
                     metrics.index,
                     metrics[key] - std_scale * metrics[f"{key}.std"],
-                    metrics[key] + std_scale * metrics[f"{key}.std"],
+                    metrics[key] + metrics[f"{key}.std"],
                     alpha=0.2,
                 )
             self._add_label(ax, self.training_type, key)
