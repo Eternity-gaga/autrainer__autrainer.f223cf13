@@ -228,7 +228,6 @@ class HubModelPath(AbstractModelPath):
         ]
         if not self.files:
             return
-        hf_api = HfApi(endpoint=os.environ.get("HF_ENDPOINT"))
         pbar = tqdm(self.files, desc="Downloading:")
         for file in pbar:
             pbar.set_description(f"Downloading: {os.path.basename(file)}")
