@@ -43,6 +43,33 @@ class TransformManager:
         self.dev_augmentation = dev_augmentation
         self.test_augmentation = test_augmentation
 
+    def _combine_transforms(
+        self,
+        model_transforms: List[Union[str, Dict]],
+        dataset_transforms: List[Union[str, Dict]],
+    ) -> List[Union[str, Dict]]:
+        """Combine model and dataset transforms into a single list.
+        Model transforms outweigh dataset transforms, so if a transform
+        is present in both lists, the model transform will be used.
+
+        Args:
+            model_transforms: List of model transforms.
+            dataset_transforms: List of dataset transforms.
+
+        Returns:
+            The combined list of transforms.
+        """
+        combined = model_transforms
+        for transform in dataset_transforms:
+            if isinstance(transform, str):
+                if transform not in combined:
+                    combined.append(transform)
+            else:
+                key = next(iter(transform.keys()))
+                if self._find_matching_transform(combined, key) is None:
+                    combined.append(transform)
+        return combined
+
     def get_transforms(
         self,
     ) -> Tuple[SmartCompose, SmartCompose, SmartCompose]:
@@ -97,6 +124,54 @@ class TransformManager:
         ]
         return SmartCompose(transforms)
 
+    def _match_model_dataset(self) -> SmartCompose:
+        """Match the model input type with the dataset type by adding
+        the necessary transform.
+
+        Raises:
+            ValueError: If the model and dataset types do not match.
+
+        Returns:
+            The composed transform to match the model and dataset types.
+        """
+        m = self.model_transform["type"]
+        d = self.dataset_transform["type"]
+        match = []
+        if m == "image" and d == "grayscale":
+            match = [GrayscaleToRGB()]
+        elif m == "grayscale" and d == "image":
+            match = [RGBToGrayscale()]
+        elif m != d:
+            raise ValueError(
+                f"Model input type '{m}' does not match dataset type '{d}'"
+            )
+        return SmartCompose(match)
+
+    @staticmethod
+    def _find_matching_transform(
+        l: List[Union[str, Dict]],
+        key: str,
+    ) -> Optional[int]:
+        """Find the index of a transform in a list of transforms.
+        If the transform is a dictionary, the key is used to find the
+        transform. If the transform is a string, the string itself is
+        used to find the transform.
+
+        Args:
+            l: List of transforms.
+            key: The key to search for.
+
+        Returns:
+            The index of the transform in the list. If the transform is not
+                found, None is returned.
+        """
+        x = (
+            idx
+            for idx, t in enumerate(l)
+            if (isinstance(t, dict) and key in t.keys()) or t == key
+        )
+        return next(x, None)
+
     def _filter_transforms(
         self,
         model_transforms: List[Union[str, Dict]],
@@ -134,78 +209,3 @@ class TransformManager:
             dataset_transforms, model_transforms
         )
         return model_transforms, dataset_transforms
-
-    def _combine_transforms(
-        self,
-        model_transforms: List[Union[str, Dict]],
-        dataset_transforms: List[Union[str, Dict]],
-    ) -> List[Union[str, Dict]]:
-        """Combine model and dataset transforms into a single list.
-        Model transforms outweigh dataset transforms, so if a transform
-        is present in both lists, the model transform will be used.
-
-        Args:
-            model_transforms: List of model transforms.
-            dataset_transforms: List of dataset transforms.
-
-        Returns:
-            The combined list of transforms.
-        """
-        combined = model_transforms
-        for transform in dataset_transforms:
-            if isinstance(transform, str):
-                if transform not in combined:
-                    combined.append(transform)
-            else:
-                key = next(iter(transform.keys()))
-                if self._find_matching_transform(combined, key) is None:
-                    combined.append(transform)
-        return combined
-
-    @staticmethod
-    def _find_matching_transform(
-        l: List[Union[str, Dict]],
-        key: str,
-    ) -> Optional[int]:
-        """Find the index of a transform in a list of transforms.
-        If the transform is a dictionary, the key is used to find the
-        transform. If the transform is a string, the string itself is
-        used to find the transform.
-
-        Args:
-            l: List of transforms.
-            key: The key to search for.
-
-        Returns:
-            The index of the transform in the list. If the transform is not
-                found, None is returned.
-        """
-        x = (
-            idx
-            for idx, t in enumerate(l)
-            if (isinstance(t, dict) and key in t.keys()) or t == key
-        )
-        return next(x, None)
-
-    def _match_model_dataset(self) -> SmartCompose:
-        """Match the model input type with the dataset type by adding
-        the necessary transform.
-
-        Raises:
-            ValueError: If the model and dataset types do not match.
-
-        Returns:
-            The composed transform to match the model and dataset types.
-        """
-        m = self.model_transform["type"]
-        d = self.dataset_transform["type"]
-        match = []
-        if m == "image" and d == "grayscale":
-            match = [GrayscaleToRGB()]
-        elif m == "grayscale" and d == "image":
-            match = [RGBToGrayscale()]
-        elif m != d:
-            raise ValueError(
-                f"Model input type '{m}' does not match dataset type '{d}'"
-            )
-        return SmartCompose(match)
