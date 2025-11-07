@@ -19,7 +19,7 @@ except ImportError:
         return x
 
 
-class PlotBase(ABC):
+class PlotBase():
     def __init__(
         self,
         output_directory: str,
