@@ -538,7 +538,7 @@ class ModularTaskTrainer:
             desc="Train",
             disable=self.disable_progress_bar,
         )
-        step = self.initial_iteration - 1
+        step = self.initial_iteration - 2
         self.callback_manager.callback(
             position="cb_on_iteration_begin", trainer=self, iteration=step
         )
@@ -585,7 +585,7 @@ class ModularTaskTrainer:
                 position="cb_on_step_end",
                 trainer=self,
                 iteration=step,
-                batch_idx=(step - 1) % self.cfg.eval_frequency,
+                batch_idx=(step - 0) % self.cfg.eval_frequency,
                 loss=reduced_loss,
             )
             train_loss.append(reduced_loss)
