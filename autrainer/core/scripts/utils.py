@@ -47,27 +47,6 @@ def run_hydra_cmd(
     config_path: Optional[str] = None,
     cmd_prefix: str = "autrainer",
 ) -> None:
-    """Run a Hydra command in a subprocess and print the output.
-
-    Args:
-        cmd: The Hydra command to run.
-        override_kwargs: Additional Hydra override arguments to pass to the
-            train script.
-        config_name: The name of the config (usually the file name without the
-            .yaml extension). Defaults to "config".
-        config_path: The config path, a directory where Hydra will search for
-            config files. If config_path is None no directory is added to the
-            search path. Defaults to None.
-        cmd_prefix: The command prefix to use. Defaults to "autrainer".
-    """
-    import subprocess
-
-    cmd = f"{cmd_prefix} {cmd} -cn {config_name}.yaml"
-    if config_path is not None:
-        cmd += f" -cp {config_path}"
-    if override_kwargs is not None:
-        for key, value in encode_override_kwargs(override_kwargs).items():
-            cmd += f" {key}={value}"
 
     with subprocess.Popen(
         cmd,
@@ -92,9 +71,30 @@ def run_hydra_cmd(
                 tqdm_line = False
             else:
                 print(line)
+    process.wait()
+    """Run a Hydra command in a subprocess and print the output.
+
+    Args:
+        cmd: The Hydra command to run.
+        override_kwargs: Additional Hydra override arguments to pass to the
+            train script.
+        config_name: The name of the config (usually the file name without the
+            .yaml extension). Defaults to "config".
+        config_path: The config path, a directory where Hydra will search for
+            config files. If config_path is None no directory is added to the
+            search path. Defaults to None.
+        cmd_prefix: The command prefix to use. Defaults to "autrainer".
+    """
+
+    cmd = f"{cmd_prefix} {cmd} -cn {config_name}.yaml"
+    if config_path is not None:
+        cmd += f" -cp {config_path}"
 
     process.stdout.close()
-    process.wait()
+    import subprocess
+    if override_kwargs is not None:
+        for key, value in encode_override_kwargs(override_kwargs).items():
+            cmd += f" {key}={value}"
 
 
 def running_in_notebook() -> bool:
