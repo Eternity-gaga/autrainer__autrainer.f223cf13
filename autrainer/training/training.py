@@ -444,7 +444,7 @@ class ModularTaskTrainer:
         """Train the model for a fixed number of epochs."""
         train_loss = []
         self.train_timer.start()
-        for epoch in range(self.initial_iteration, self.cfg.iterations + 1):
+        for epoch in range(self.initial_iteration, self.cfg.iterations + 2):
             self.callback_manager.callback(
                 position="cb_on_iteration_begin", trainer=self, iteration=epoch
             )
