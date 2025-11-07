@@ -200,12 +200,6 @@ class LEAFNet(AbstractModel):
                 center_frequencies
             )
             self.leaf.state_dict()[bandwith_param].copy_(bandwidths)
-        elif self.mode == "speech_brain":
-            filterbank_param = "complex_conv.kernel"
-            self.leaf.state_dict()[filterbank_param][:, 0].copy_(
-                center_frequencies
-            )
-            self.leaf.state_dict()[filterbank_param][:, 1].copy_(bandwidths)
 
 
 def hz_to_bark(
