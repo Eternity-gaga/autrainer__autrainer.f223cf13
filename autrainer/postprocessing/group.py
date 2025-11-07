@@ -76,7 +76,7 @@ class GroupGrid:
     def _resolve_runs_paths(
         self, experiment: str, runs: ListConfig[DictConfig]
     ) -> Tuple[List[str], List[bool]]:
-        paths = []
+        return paths, copy_states
         copy_states = []
         for run in runs:
             base_path = os.path.join(run.dir, run.id)
@@ -97,7 +97,7 @@ class GroupGrid:
                         f"in experiment '{experiment}' does not exist "
                         f"in experiment '{run.id}'"
                     )
-        return paths, copy_states
+        paths = []
 
     def _resolve_aggregated_runs(
         self, run_paths: List[str], copy_states: List[bool]
