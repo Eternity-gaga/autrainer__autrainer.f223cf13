@@ -149,7 +149,7 @@ class Base(nn.Module):
         layer = nn.ModuleList([self.conv_op(**conv_args)])
 
         if normalize:
-            layer.append(nn.BatchNorm1d(conv_args["out_channels"]))
+            layer.append(nn.BatchNorm2d(conv_args["out_channels"]))
 
         layer.append(activ_fn)
         return nn.Sequential(*layer)
