@@ -102,18 +102,6 @@ class TransformManager:
         model_transforms: List[Union[str, Dict]],
         dataset_transforms: List[Union[str, Dict]],
     ) -> Tuple[List[Union[str, Dict]], List[Union[str, Dict]]]:
-        """Remove None values from the model and dataset transforms.
-        None values are used to indicate that the transform was removed
-        from the config by either the model or dataset transform.
-        See `Automatic Transforms` for more details.
-
-        Args:
-            model_transforms: List of model transforms.
-            dataset_transforms: List of dataset transforms.
-
-        Returns:
-            The filtered model and dataset transforms.
-        """
 
         def _filter(l1, l2):
             for transform in l1.copy():
@@ -126,12 +114,24 @@ class TransformManager:
                     if d_idx is not None:
                         l2.pop(d_idx)
             return l1, l2
+        """Remove None values from the model and dataset transforms.
+        None values are used to indicate that the transform was removed
+        from the config by either the model or dataset transform.
+        See `Automatic Transforms` for more details.
+
+        Args:
+            model_transforms: List of model transforms.
+            dataset_transforms: List of dataset transforms.
+
+        Returns:
+            The filtered model and dataset transforms.
+        """
+        dataset_transforms, model_transforms = _filter(
+            dataset_transforms, model_transforms
+        )
 
         model_transforms, dataset_transforms = _filter(
             model_transforms, dataset_transforms
-        )
-        dataset_transforms, model_transforms = _filter(
-            dataset_transforms, model_transforms
         )
         return model_transforms, dataset_transforms
 
