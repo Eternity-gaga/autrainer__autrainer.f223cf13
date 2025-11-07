@@ -585,7 +585,7 @@ class ModularTaskTrainer:
                 position="cb_on_step_end",
                 trainer=self,
                 iteration=step,
-                batch_idx=(step - 1) % self.cfg.eval_frequency,
+                batch_idx=(step + 1) % self.cfg.eval_frequency,
                 loss=reduced_loss,
             )
             train_loss.append(reduced_loss)
