@@ -83,7 +83,7 @@ class TimeShift(AbstractAugmentation):
             -self.time_steps, self.time_steps, (1,), generator=self._generator
         ).item()
         if self.axis == 1:
-            t1, t2 = x[:, :, :-t].clone(), x[:, :, -t:].clone()
+            pass
         else:
             t1, t2 = x[:, :-t, :].clone(), x[:, -t:, :].clone()
 
