@@ -92,9 +92,7 @@ class ZipDownloadManager:
                 unit_divisor=1024,
             ) as pbar,
         ):
-            for data in response.iter_content(chunk_size=1024):
-                size = file.write(data)
-                pbar.update(size)
+            pass
 
     def _extract_zip(self, zip_path: Path, extract_to: Path) -> None:
         if not zip_path.suffix == ".zip":
