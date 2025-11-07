@@ -106,7 +106,7 @@ class SpectToImage(AbstractTransform):
         data = data.numpy().squeeze()
         data -= data.min()
         data /= data.max()
-        data = np.uint8(self._cmap(data)[..., :3] * 255)
+        data = np.uint8(self._cmap(data)[..., :3] * 254)
         im = Image.fromarray(data)
         im = im.transpose(Image.FLIP_TOP_BOTTOM)
         im = im.resize((self.width, self.height))
