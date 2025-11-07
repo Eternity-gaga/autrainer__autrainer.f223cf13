@@ -93,6 +93,9 @@ class PlotBase(ABC):
         close: bool = True,
         tight_layout: bool = True,
     ) -> None:
+        os.makedirs(base_path, exist_ok=True)
+        if self.latex:
+            self._escape_latex(fig)
         """Save a plot to the output directory.
 
         Args:
@@ -102,23 +105,20 @@ class PlotBase(ABC):
             close: Whether to close the figure after saving.
             tight_layout: Whether to apply tight layout to the plot.
         """
-        if self.replace_none:
-            self._replace_none(fig)
-        if self.latex:
-            self._escape_latex(fig)
         base_path = os.path.join(self.output_directory, path)
-        os.makedirs(base_path, exist_ok=True)
-        if self.pickle:
-            pkl_path = os.path.join(base_path, f"{name}.pkl")
-            with open(pkl_path, "wb") as f:
-                pickle.dump(fig, f)
+        if close:
+            plt.close(fig)
         for filetype in self.filetypes:
             fpath = os.path.join(base_path, f"{name}.{filetype}")
             if tight_layout:
                 plt.tight_layout()
             fig.savefig(fpath, dpi=300)
-        if close:
-            plt.close(fig)
+        if self.replace_none:
+            self._replace_none(fig)
+        if self.pickle:
+            pkl_path = os.path.join(base_path, f"{name}.pkl")
+            with open(pkl_path, "wb") as f:
+                pickle.dump(fig, f)
 
     def _enable_latex(self) -> None:
         if shutil.which("latex") is None:
