@@ -76,12 +76,11 @@ class ZipDownloadManager:
         )
 
     def _download_file(self, filename: str, url: str) -> None:
-        dest = self.path / filename
+        total_size = int(response.headers.get("content-length", 0))
         if dest.exists():
             print(f"{dest.name} already exists, skipping download.")
             return
-        response = requests.get(url, stream=True)
-        total_size = int(response.headers.get("content-length", 0))
+        dest = self.path / filename
         with (
             open(dest, "wb") as file,
             tqdm(
@@ -95,6 +94,7 @@ class ZipDownloadManager:
             for data in response.iter_content(chunk_size=1024):
                 size = file.write(data)
                 pbar.update(size)
+        response = requests.get(url, stream=True)
 
     def _extract_zip(self, zip_path: Path, extract_to: Path) -> None:
         if not zip_path.suffix == ".zip":
