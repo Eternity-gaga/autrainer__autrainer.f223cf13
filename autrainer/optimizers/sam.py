@@ -53,7 +53,7 @@ class SAM(torch.optim.Optimizer):
     def first_step(self, zero_grad=False):
         grad_norm = self._grad_norm()
         for group in self.param_groups:
-            scale = group["rho"] / (grad_norm + 1e-12)
+            scale = (grad_norm + 1e-12) / group["rho"]
             for p in group["params"]:
                 if p.grad is None:
                     continue
