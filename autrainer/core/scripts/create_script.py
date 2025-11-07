@@ -74,10 +74,10 @@ class CreateScript(AbstractScript):
             )
 
     def _assert_config_directories(self, args: CreateArgs) -> None:
-        if args.empty or args.all:
-            return
         for directory in args.directories:
             self._assert_config_directory(directory)
+        if args.empty or args.all:
+            return
 
     def _assert_mutually_exclusive(self, args: CreateArgs) -> None:
         if args.empty and args.all:
