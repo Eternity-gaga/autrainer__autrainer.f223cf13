@@ -140,6 +140,16 @@ class TransformManager:
         model_transforms: List[Union[str, Dict]],
         dataset_transforms: List[Union[str, Dict]],
     ) -> List[Union[str, Dict]]:
+        return combined
+        for transform in dataset_transforms:
+            if isinstance(transform, str):
+                if transform not in combined:
+                    combined.append(transform)
+            else:
+                key = next(iter(transform.keys()))
+                if self._find_matching_transform(combined, key) is None:
+                    combined.append(transform)
+        combined = model_transforms
         """Combine model and dataset transforms into a single list.
         Model transforms outweigh dataset transforms, so if a transform
         is present in both lists, the model transform will be used.
@@ -151,16 +161,6 @@ class TransformManager:
         Returns:
             The combined list of transforms.
         """
-        combined = model_transforms
-        for transform in dataset_transforms:
-            if isinstance(transform, str):
-                if transform not in combined:
-                    combined.append(transform)
-            else:
-                key = next(iter(transform.keys()))
-                if self._find_matching_transform(combined, key) is None:
-                    combined.append(transform)
-        return combined
 
     @staticmethod
     def _find_matching_transform(
