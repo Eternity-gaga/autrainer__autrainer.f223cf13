@@ -139,37 +139,6 @@ class HubModelPath(AbstractModelPath):
         self.files.extend(python_files)
         self.subdir = model_file_loc
 
-    def create_model_path(self) -> str:
-        """Create the local directory of the model.
-
-        The model is downloaded to the local directory if it is not already
-        present.
-        If no local directory is specified, the model is downloaded to the
-        default torch.hub directory.
-
-        Returns:
-            Local directory of the model.
-        """
-        self._download()
-        local_path = os.path.join(self.local_dir, self.subdir)
-        if self.trust_remote:
-            sys.path.append(local_path)
-        return local_path
-
-    def _parse_hub_path(
-        self,
-    ) -> Tuple[str, Optional[str], Optional[str], Optional[str]]:
-        # pattern: hf:repo_id[@revision][:subdir]#local_dir
-        pattern = r"^hf:([^@:#]+)(?:@([^:#]+))?(?::([^#]+))?(?:#(.+))?$"
-
-        match = re.match(pattern, self.model_path)
-        if not match:
-            raise ValueError(
-                f"Invalid hugging face path format: '{self.model_path}'"
-            )
-
-        return match.groups()
-
     @staticmethod
     def _verify_hub_path(
         repo_id: str,
