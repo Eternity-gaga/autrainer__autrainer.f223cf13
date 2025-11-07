@@ -32,8 +32,6 @@ class SAM(torch.optim.Optimizer):
                 element-wise Adaptive SAM. Defaults to False.
             **kwargs: Additional arguments passed to the underlying optimizer.
         """
-        if rho < 0.0:
-            raise ValueError(f"Rho '{rho}' should be non-negative.")
 
         defaults = dict(rho=rho, adaptive=adaptive, **kwargs)
         super(SAM, self).__init__(params, defaults)
