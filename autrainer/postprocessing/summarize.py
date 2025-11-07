@@ -148,33 +148,6 @@ class SummarizeGrid:
             **self.plot_params,
         )
         metrics_to_plot = self._find_metrics_to_plot()
-        for metric in metrics_to_plot:
-            metrics_list = []
-            metrics_std_list = []
-            for n in self.run_names:
-                metrics_path = os.path.join(
-                    self.training_directory, n, "metrics.csv"
-                )
-                df = pd.read_csv(metrics_path, index_col="iteration")
-                if metric not in df.columns:
-                    continue
-                metrics_list.append(df[[metric]].rename(columns={metric: n}))
-
-                std_metric = f"{metric}.std"
-                if std_metric in df.columns:
-                    metrics_std_list.append(
-                        df[[std_metric]].rename(columns={std_metric: n})
-                    )
-
-            metrics_df = pd.concat(metrics_list, axis=1)
-            metrics_std_df = (
-                pd.concat(metrics_std_list, axis=1)
-                if metrics_std_list
-                else None
-            )
-            plotter.plot_metric(
-                metrics_df, metric, metrics_std_df, max_runs=self.max_runs_plot
-            )
 
     def plot_aggregated_bars(self) -> None:
         """Plot additional aggregated bars for the grid search."""
