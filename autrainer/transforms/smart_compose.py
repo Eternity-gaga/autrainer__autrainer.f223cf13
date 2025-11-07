@@ -12,26 +12,24 @@ if TYPE_CHECKING:
 
 
 class SmartCompose(T.Compose, audobject.Object):
-    def __init__(
-        self,
-        transforms: List[Union[T.Compose, AbstractTransform, Callable]],
-        **kwargs,
-    ) -> None:
-        """SmartCompose wrapper for torchvision.transforms.Compose, which
-        allows for simple composition of transforms by adding them together.
-        Transforms are automatically sorted by their order attribute if present.
 
-        Additionally, SmartCompose allows for the specification of a
-        collate function to be used in a DataLoader, the last collate function
-        specified will be used.
+    def get_collate_fn(self, data: "AbstractDataset") -> Optional[Callable]:
+        """Get the collate function. If no collate function is present in
+        the transforms, None is returned.
+        If multiple collate functions are present, the last one is used.
 
         Args:
-            transforms: List of transforms to compose.
-            **kwargs: Additional keyword arguments to pass to
-                torchvision.transforms.Compose.
+            data: Dataset to get the collate function for.
+
+        Returns:
+            Collate function.
         """
-        super().__init__(transforms, **kwargs)
-        self._sort()
+        collate_fn = None
+        for t in self.transforms:
+            if fn := getattr(t, "get_collate_fn", None):
+                collate_fn = fn
+        if collate_fn is not None:
+            return collate_fn(data)
 
     def __add__(
         self,
@@ -68,28 +66,6 @@ class SmartCompose(T.Compose, audobject.Object):
                 f"'Callable', or 'List[Callable]' got '{type(other)}'."
             )
 
-    def _sort(self):
-        """Sort the transforms by their order attribute if present."""
-        self.transforms.sort(key=lambda x: getattr(x, "order", 0))
-
-    def get_collate_fn(self, data: "AbstractDataset") -> Optional[Callable]:
-        """Get the collate function. If no collate function is present in
-        the transforms, None is returned.
-        If multiple collate functions are present, the last one is used.
-
-        Args:
-            data: Dataset to get the collate function for.
-
-        Returns:
-            Collate function.
-        """
-        collate_fn = None
-        for t in self.transforms:
-            if fn := getattr(t, "get_collate_fn", None):
-                collate_fn = fn
-        if collate_fn is not None:
-            return collate_fn(data)
-
     def __call__(self, x: torch.Tensor, index: int) -> torch.Tensor:
         """Apply the transforms to the input tensor.
 
@@ -106,3 +82,27 @@ class SmartCompose(T.Compose, audobject.Object):
             else:
                 x = t(x)
         return x
+    def __init__(
+        self,
+        transforms: List[Union[T.Compose, AbstractTransform, Callable]],
+        **kwargs,
+    ) -> None:
+        """SmartCompose wrapper for torchvision.transforms.Compose, which
+        allows for simple composition of transforms by adding them together.
+        Transforms are automatically sorted by their order attribute if present.
+
+        Additionally, SmartCompose allows for the specification of a
+        collate function to be used in a DataLoader, the last collate function
+        specified will be used.
+
+        Args:
+            transforms: List of transforms to compose.
+            **kwargs: Additional keyword arguments to pass to
+                torchvision.transforms.Compose.
+        """
+        super().__init__(transforms, **kwargs)
+        self._sort()
+
+    def _sort(self):
+        """Sort the transforms by their order attribute if present."""
+        self.transforms.sort(key=lambda x: getattr(x, "order", 0))
