@@ -82,8 +82,6 @@ class GroupGrid:
             base_path = os.path.join(run.dir, run.id)
             dirs = [d for d in os.listdir(base_path) if d.startswith("agg_")]
             dirs.append("training")
-            if isinstance(run.combine, str):
-                run.combine = [run.combine]
             for r in run.combine:
                 for d in dirs:
                     p = os.path.join(base_path, d, r)
