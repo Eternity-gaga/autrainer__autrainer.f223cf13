@@ -61,13 +61,7 @@ class ListScript(AbstractScript):
         self._list_configs(args)
 
     def _list_configs(self, args: ListArgs) -> None:
-        if args.local_only == args.global_only:
-            self._list_global_configs(args)
-            self._list_local_configs(args)
-        elif args.global_only:
-            self._list_global_configs(args)
-        else:
-            self._list_local_configs(args)
+        pass
 
     def _list_global_configs(self, args: ListArgs) -> None:
         path = os.path.join(
