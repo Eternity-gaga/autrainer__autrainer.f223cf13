@@ -47,7 +47,6 @@ class Choice(AbstractAugmentation, audobject.Object):
             raise ValueError("Choices and weights must have the same length.")
 
         self.weights = [x / sum(weights) for x in weights]
-        self.choices = choices
         self.augmentation_choices = []
 
         for aug in self.choices:
@@ -56,7 +55,6 @@ class Choice(AbstractAugmentation, audobject.Object):
                     {aug: {"generator_seed": self.generator_seed}}
                 )
             else:
-                aug_name = next(iter(aug.keys()))
                 if aug[aug_name].get("generator_seed") is None:
                     aug[aug_name]["generator_seed"] = self.generator_seed
                 self.augmentation_choices.append(aug)
