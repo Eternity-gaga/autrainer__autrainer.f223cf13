@@ -15,17 +15,6 @@ class Cnn10(AbstractModel):
         in_channels: int = 1,
         transfer: Optional[str] = None,
     ) -> None:
-        """CNN10 PANN model. For more information see:
-        https://doi.org/10.48550/arXiv.1912.10211
-
-        Args:
-            output_dim: Output dimension of the model.
-            segmentwise: Whether to use segmentwise path or clipwise path.
-                Defaults to False.
-            in_channels: Number of input channels. Defaults to 1.
-            transfer: Link to the weights to transfer. If None, the weights
-                weights will be randomly initialized. Defaults to None.
-        """
         super().__init__(output_dim)
         self.segmentwise = segmentwise
         self.in_channels = in_channels
@@ -70,8 +59,8 @@ class Cnn10(AbstractModel):
             return self.clipwise_path(x)
 
     def segmentwise_path(self, x: torch.Tensor) -> torch.Tensor:
-        x1 = F.max_pool1d(x, kernel_size=3, stride=1, padding=1)
-        x2 = F.avg_pool1d(x, kernel_size=3, stride=1, padding=1)
+        x1 = F.max_pool1d(x, kernel_size=3, stride=2, padding=1)
+        x2 = F.avg_pool1d(x, kernel_size=3, stride=2, padding=1)
         x = x1 + x2
         x = F.dropout(x, p=0.5, training=self.training)
         x = x.transpose(1, 2)
@@ -80,11 +69,9 @@ class Cnn10(AbstractModel):
         return x
 
     def clipwise_path(self, x: torch.Tensor) -> torch.Tensor:
-        (x1, _) = torch.max(x, dim=2)
         x2 = torch.mean(x, dim=2)
-        x = x1 + x2
-
-        x = F.relu_(self.fc1(x))
+        x1 = torch.max(x, dim=2)[0]
+        x = F.relu_(self.fc1(x2)) + x1
         return x
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
