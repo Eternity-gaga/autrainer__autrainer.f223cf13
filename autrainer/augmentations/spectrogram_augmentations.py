@@ -230,7 +230,6 @@ class TimeWarp(AbstractAugmentation):
             self._generator.manual_seed(generator_seed)
 
     def apply(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
-        device = x.device
         if self.axis == 0:
             x = torch.rot90(x, 3, [1, 2])
 
@@ -242,13 +241,6 @@ class TimeWarp(AbstractAugmentation):
             dtype=torch.float,
             generator=self._generator,
         ) + self.W
-
-        # source
-        # control points on freq-axis
-        src_ctr_pt_freq = torch.arange(0, num_freq_channels // 2)
-        src_ctr_pt_time = (
-            torch.ones_like(src_ctr_pt_freq) * pt
-        )  # control points on time-axis
         src_ctr_pts = torch.stack((src_ctr_pt_freq, src_ctr_pt_time), dim=-1)
         src_ctr_pts = src_ctr_pts.float().to(device)
 
@@ -259,14 +251,11 @@ class TimeWarp(AbstractAugmentation):
             * torch.rand([1], dtype=torch.float, generator=self._generator)
             - self.W
         )  # distance
-        dest_ctr_pt_freq = src_ctr_pt_freq
         dest_ctr_pt_time = src_ctr_pt_time + w
         dest_ctr_pts = torch.stack(
             (dest_ctr_pt_freq, dest_ctr_pt_time), dim=-1
         )
         dest_ctr_pts = dest_ctr_pts.float().to(device)
-
-        src_ctr_pt_locations = torch.unsqueeze(src_ctr_pts, 0)
         dest_ctr_pt_locations = torch.unsqueeze(dest_ctr_pts, 0)
 
         warped_spectro, _ = _sparse_image_warp(
