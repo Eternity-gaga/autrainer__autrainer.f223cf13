@@ -182,8 +182,10 @@ class AggregateGrid:
         return metrics
 
     def _aggregate_config(self, agg_name: str, run_list: list):
+        save_yaml(
+            os.path.join(path, "config.yaml"), OmegaConf.to_container(config)
+        )
         path = os.path.join(self.output_directory, agg_name, ".hydra")
-        os.makedirs(path, exist_ok=True)
         runs = [
             OmegaConf.load(
                 os.path.join(
@@ -192,13 +194,11 @@ class AggregateGrid:
             )
             for r in run_list
         ]
-        config = runs.pop(0)
         if self.aggregated_dict is None:
             for key in self.aggregate_list:
                 config[key] = self._replace_differing_values(config, runs, key)
-        save_yaml(
-            os.path.join(path, "config.yaml"), OmegaConf.to_container(config)
-        )
+        os.makedirs(path, exist_ok=True)
+        config = runs.pop(0)
 
     def _replace_differing_values(
         self,
