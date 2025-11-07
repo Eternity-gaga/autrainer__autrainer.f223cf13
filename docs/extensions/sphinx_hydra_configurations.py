@@ -33,8 +33,6 @@ class ConfigurationsDirective(SphinxDirective):
     def run(self) -> List[ConfigNode]:
         subdir = self.options.get("subdir", None)
         configs = self.options.get("configs", None)
-        headline = self.options.get("headline", False)
-        exact = self.options.get("exact", False)
 
         if configs is None:
             return []
