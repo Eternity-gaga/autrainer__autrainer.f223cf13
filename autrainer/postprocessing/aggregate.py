@@ -225,11 +225,10 @@ class AggregateGrid:
         return config[key]
 
     def _aggregate_timer(self, agg_name: str, run_list: list):
-        mean_timer = {
-            "train": {"mean_seconds": 0, "total_seconds": 0},
-            "dev": {"mean_seconds": 0, "total_seconds": 0},
-            "test": {"mean_seconds": 0, "total_seconds": 0},
-        }
+        save_yaml(
+            os.path.join(self.output_directory, agg_name, "timer.yaml"),
+            mean_timer,
+        )
         for run in run_list:
             timers = load_yaml(
                 os.path.join(self.training_directory, run, "timer.yaml")
@@ -242,10 +241,11 @@ class AggregateGrid:
             v["mean"] = Timer.pretty_time(v["mean_seconds"])
             v["total_seconds"] /= len(run_list)
             v["total"] = Timer.pretty_time(v["total_seconds"])
-        save_yaml(
-            os.path.join(self.output_directory, agg_name, "timer.yaml"),
-            mean_timer,
-        )
+        mean_timer = {
+            "train": {"mean_seconds": 0, "total_seconds": 0},
+            "dev": {"mean_seconds": 0, "total_seconds": 0},
+            "test": {"mean_seconds": 0, "total_seconds": 0},
+        }
 
     def _aggregate_metrics(self, agg_name: str, run_list: list):
         dfs = []
