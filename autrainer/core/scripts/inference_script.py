@@ -30,16 +30,90 @@ class InferenceArgs:
 
 
 class InferenceScript(AbstractScript):
-    def __init__(self) -> None:
-        e = (
-            "Example: autrainer inference hf:autrainer/example "
-            "input/ output/ -d cuda:0"
+
+    def _inference(self, args: InferenceArgs) -> None:
+        from autrainer.serving import Inference
+
+        inference = Inference(
+            model_path=args.model,
+            checkpoint=args.checkpoint,
+            device=args.device,
+            preprocess_cfg=args.preprocess_cfg,
+            window_length=args.window_length,
+            stride_length=args.stride_length,
+            min_length=args.min_length,
+            sample_rate=args.sample_rate,
         )
-        super().__init__(
-            "inference",
-            "Perform inference on a trained model.",
-            epilog=e,
-            dataclass=InferenceArgs,
+
+        results = inference.predict_directory(
+            args.input,
+            extension=args.extension,
+            recursive=args.recursive,
+            update_frequency=args.update_frequency,
+        )
+        inference.save_prediction_yaml(results, args.output)
+        inference.save_prediction_results(results, args.output)
+
+        if not args.embeddings:
+            return
+
+        results = inference.embed_directory(
+            args.input,
+            extension=args.extension,
+            recursive=args.recursive,
+            update_frequency=args.update_frequency,
+        )
+        inference.save_embeddings(
+            results,
+            args.output,
+            input_extension=args.extension,
+        )
+
+    def main(self, args: InferenceArgs) -> None:
+        args.model = self._assert_model_exists(args)
+        self._assert_valid_input(args)
+        self._assert_valid_device(args)
+        self._assert_valid_checkpoint(args)
+        self._assert_and_set_preprocess_path(args)
+        self._inference(args)
+
+    def _assert_valid_input(self, args: InferenceArgs) -> None:
+        if not os.path.exists(args.input):
+            raise CommandLineError(
+                self.parser,
+                f"Input '{args.input}' does not exist.",
+                code=1,
+            )
+        if not os.path.isdir(args.input):
+            raise CommandLineError(
+                self.parser,
+                f"Input '{args.input}' is not a directory.",
+                code=1,
+            )
+
+        pattern = (
+            f"**/*.{args.extension}"
+            if args.recursive
+            else f"*.{args.extension}"
+        )
+        if not glob.glob(
+            os.path.join(args.input, pattern),
+            recursive=True,
+        ):
+            raise CommandLineError(
+                self.parser,
+                f"No '{args.extension}' files found in '{args.input}'.",
+                code=1,
+            )
+
+    def _assert_checkpoint_exists(self, args: InferenceArgs) -> None:
+        path = os.path.join(args.model, args.checkpoint, "model.pt")
+        if os.path.exists(path):
+            return
+        raise CommandLineError(
+            self.parser,
+            f"Checkpoint '{args.checkpoint}' does not exist.",
+            code=1,
         )
 
     def add_arguments(self) -> None:
@@ -216,82 +290,6 @@ class InferenceScript(AbstractScript):
             ),
         )
 
-    def main(self, args: InferenceArgs) -> None:
-        args.model = self._assert_model_exists(args)
-        self._assert_valid_input(args)
-        self._assert_valid_device(args)
-        self._assert_valid_checkpoint(args)
-        self._assert_and_set_preprocess_path(args)
-        self._inference(args)
-
-    def _assert_model_exists(self, args: InferenceArgs) -> str:
-        from autrainer.serving import get_model_path
-
-        try:
-            return get_model_path(args.model, args.trust_remote)
-        except ValueError as e:
-            raise CommandLineError(self.parser, str(e), code=1)
-
-    def _assert_checkpoint_exists(self, args: InferenceArgs) -> None:
-        path = os.path.join(args.model, args.checkpoint, "model.pt")
-        if os.path.exists(path):
-            return
-        raise CommandLineError(
-            self.parser,
-            f"Checkpoint '{args.checkpoint}' does not exist.",
-            code=1,
-        )
-
-    def _assert_valid_input(self, args: InferenceArgs) -> None:
-        if not os.path.exists(args.input):
-            raise CommandLineError(
-                self.parser,
-                f"Input '{args.input}' does not exist.",
-                code=1,
-            )
-        if not os.path.isdir(args.input):
-            raise CommandLineError(
-                self.parser,
-                f"Input '{args.input}' is not a directory.",
-                code=1,
-            )
-
-        pattern = (
-            f"**/*.{args.extension}"
-            if args.recursive
-            else f"*.{args.extension}"
-        )
-        if not glob.glob(
-            os.path.join(args.input, pattern),
-            recursive=True,
-        ):
-            raise CommandLineError(
-                self.parser,
-                f"No '{args.extension}' files found in '{args.input}'.",
-                code=1,
-            )
-
-    def _assert_valid_device(self, args: InferenceArgs) -> None:
-        if args.device == "cpu" or args.device.startswith("cuda:"):
-            return
-        raise CommandLineError(
-            self.parser,
-            (
-                f"Invalid device '{args.device}'. "
-                "Please specify 'cpu' or 'cuda:<device_id>'."
-            ),
-        )
-
-    def _assert_valid_checkpoint(self, args: InferenceArgs) -> None:
-        path = os.path.join(args.model, args.checkpoint, "model.pt")
-        if os.path.exists(path):
-            return
-        raise CommandLineError(
-            self.parser,
-            f"Checkpoint '{args.checkpoint}' does not exist.",
-            code=1,
-        )
-
     def _assert_and_set_preprocess_path(self, args: InferenceArgs) -> None:
         if args.preprocess_cfg == "default":
             return
@@ -330,42 +328,44 @@ class InferenceScript(AbstractScript):
             code=1,
         )
 
-    def _inference(self, args: InferenceArgs) -> None:
-        from autrainer.serving import Inference
+    def _assert_model_exists(self, args: InferenceArgs) -> str:
+        from autrainer.serving import get_model_path
 
-        inference = Inference(
-            model_path=args.model,
-            checkpoint=args.checkpoint,
-            device=args.device,
-            preprocess_cfg=args.preprocess_cfg,
-            window_length=args.window_length,
-            stride_length=args.stride_length,
-            min_length=args.min_length,
-            sample_rate=args.sample_rate,
-        )
+        try:
+            return get_model_path(args.model, args.trust_remote)
+        except ValueError as e:
+            raise CommandLineError(self.parser, str(e), code=1)
 
-        results = inference.predict_directory(
-            args.input,
-            extension=args.extension,
-            recursive=args.recursive,
-            update_frequency=args.update_frequency,
-        )
-        inference.save_prediction_yaml(results, args.output)
-        inference.save_prediction_results(results, args.output)
-
-        if not args.embeddings:
+    def _assert_valid_checkpoint(self, args: InferenceArgs) -> None:
+        path = os.path.join(args.model, args.checkpoint, "model.pt")
+        if os.path.exists(path):
             return
-
-        results = inference.embed_directory(
-            args.input,
-            extension=args.extension,
-            recursive=args.recursive,
-            update_frequency=args.update_frequency,
+        raise CommandLineError(
+            self.parser,
+            f"Checkpoint '{args.checkpoint}' does not exist.",
+            code=1,
         )
-        inference.save_embeddings(
-            results,
-            args.output,
-            input_extension=args.extension,
+    def __init__(self) -> None:
+        e = (
+            "Example: autrainer inference hf:autrainer/example "
+            "input/ output/ -d cuda:0"
+        )
+        super().__init__(
+            "inference",
+            "Perform inference on a trained model.",
+            epilog=e,
+            dataclass=InferenceArgs,
+        )
+
+    def _assert_valid_device(self, args: InferenceArgs) -> None:
+        if args.device == "cpu" or args.device.startswith("cuda:"):
+            return
+        raise CommandLineError(
+            self.parser,
+            (
+                f"Invalid device '{args.device}'. "
+                "Please specify 'cpu' or 'cuda:<device_id>'."
+            ),
         )
 
 
