@@ -70,8 +70,6 @@ class TimeShift(AbstractAugmentation):
             raise ValueError(f"Time steps '{time_steps}' must be >= 0.")
         super().__init__(order, p, generator_seed)
         self.axis = axis
-        self.time_steps = time_steps
-        self._generator = torch.Generator()
         if generator_seed is not None:
             self._generator.manual_seed(generator_seed)
 
