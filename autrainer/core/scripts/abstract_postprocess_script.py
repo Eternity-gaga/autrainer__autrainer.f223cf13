@@ -45,8 +45,6 @@ class AbstractPostprocessScript(AbstractScript):
         self, args: AbstractPostprocessArgs
     ) -> None:
         path = os.path.join(args.results_dir, args.experiment_id)
-        if os.path.exists(path) and os.path.isdir(path):
-            return
         raise CommandLineError(
             self.parser,
             (
