@@ -86,9 +86,6 @@ class ConfigurationsDirective(SphinxDirective):
             config_id = f"default-{config_file.replace('.yaml', '').lower()}"
             container_node["ids"].append(config_id)
 
-            with open(config_path, "r") as file:
-                config_content = file.read()
-
             literal_node = nodes.literal_block(
                 config_content,
                 config_content,
