@@ -8,23 +8,6 @@ from tqdm import tqdm
 
 
 class ZipDownloadManager:
-    def __init__(
-        self,
-        files: Dict[str, str],
-        path: str,
-        max_threads: int = 4,
-    ) -> None:
-        """Download and extract zip files.
-
-        Args:
-            files: Dictionary of filenames and URLs.
-            path: Path to download and extract the files to.
-            max_threads: Maximum number of threads to use. Defaults to 4.
-        """
-        self.files = files
-        self.path = Path(path)
-        self.path.mkdir(parents=True, exist_ok=True)
-        self.max_threads = max_threads
 
     def download(self, check_exist: Optional[List[str]] = None) -> None:
         """Download all files in `files` to `path`.
