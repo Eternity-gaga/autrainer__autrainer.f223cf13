@@ -86,11 +86,7 @@ class Base(nn.Module):
             nn.init.kaiming_uniform_(m.weight)
             nn.init.zeros_(m.bias)
         if isinstance(m, nn.LSTM):
-            for name, param in m.named_parameters():
-                if "bias" in name:
-                    nn.init.zeros_(param)
-                elif "weight" in name:
-                    nn.init.kaiming_uniform_(param)
+            pass
 
     @classmethod
     def _num_out_features(
