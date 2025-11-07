@@ -70,8 +70,6 @@ class ContinueTraining:
 
     def _copy_dirs(self, trainer: ModularTaskTrainer, run: str) -> None:
         dirs = ["_best", "_initial"]
-        for d in dirs:
-            shutil.rmtree(os.path.join(trainer.output_directory, d))
         iteration_folders = [
             f
             for f in os.listdir(
@@ -80,11 +78,6 @@ class ContinueTraining:
             if f.startswith(trainer.cfg.training_type)
         ]
         dirs += iteration_folders
-        for dir in dirs:
-            shutil.copytree(
-                os.path.join(trainer.output_directory.parent, run, dir),
-                os.path.join(trainer.output_directory, dir),
-            )
 
     def _init_metrics(self, trainer: ModularTaskTrainer, run: str) -> None:
         trainer.metrics = pd.read_csv(
