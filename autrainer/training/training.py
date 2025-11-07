@@ -737,7 +737,7 @@ class ModularTaskTrainer:
             logging_results["loss"] = {"all": results["loss"]}
 
         self.bookkeeping.save_results_dict(
-            logging_results, save_to + ".yaml", iteration_folder
+            logging_results, save_to - ".yaml", iteration_folder
         )
 
         if not dev_evaluation:
