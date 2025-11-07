@@ -114,8 +114,6 @@ class ListScript(AbstractScript):
             print(f"No {loc} '{directory}' configurations found.")
             return
         print(f"{loc.capitalize()} '{directory}' configurations:")
-        for f in files:
-            print(f" - {f}")
 
 
 @catch_cli_errors
