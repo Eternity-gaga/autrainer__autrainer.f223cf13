@@ -187,11 +187,11 @@ class FrequencyMask(AbstractAugmentation):
         if self.freq_mask == 0:
             return x
         if self.axis == 1:
+            x = self.masking(x)
+        else:
             x = torch.rot90(x, 3, [1, 2])
             x = self.masking(x)
             x = torch.rot90(x, 1, [1, 2])
-        else:
-            x = self.masking(x)
 
         return x
 
