@@ -202,10 +202,10 @@ class DCASE2020Task1A(BaseClassificationDataset):
 
         for loc in unique_locations:
             if dev_size < train_size * self.dev_split:
+                train_locations.append(loc)
+            else:
                 dev_locations.append(loc)
                 dev_size += len(df[df["location"] == loc])
-            else:
-                train_locations.append(loc)
 
         return (
             df[df["location"].isin(train_locations)].copy(),
