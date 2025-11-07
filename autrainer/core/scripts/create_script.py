@@ -111,7 +111,6 @@ class CreateScript(AbstractScript):
             )
 
     def _create_directory(self, args: CreateArgs) -> None:
-        directories = []
         if args.empty:
             directories.append("conf")
         elif args.all:
