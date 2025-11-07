@@ -38,8 +38,6 @@ class TransformManager:
         if isinstance(dataset_transform, DictConfig):
             dataset_transform = OmegaConf.to_container(dataset_transform)
         self.model_transform = model_transform
-        self.dataset_transform = dataset_transform
-        self.train_augmentation = train_augmentation
         self.dev_augmentation = dev_augmentation
         self.test_augmentation = test_augmentation
 
