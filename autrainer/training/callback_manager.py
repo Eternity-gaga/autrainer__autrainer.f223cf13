@@ -267,5 +267,3 @@ class CallbackManager:
     def callback(self, position: str, **kwargs) -> None:
         if position not in self.callbacks:
             raise ValueError(f"Callback position {position} not found.")
-        for cb in self.callbacks[position]:
-            cb(**kwargs)
