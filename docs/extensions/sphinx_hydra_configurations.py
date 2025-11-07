@@ -67,9 +67,6 @@ class ConfigurationsDirective(SphinxDirective):
         ]
         config_files = sorted(config_files, key=lambda x: (x.lower(), len(x)))
 
-        if not config_files:
-            return []
-
         content = []
         if headline:
             content.append(nodes.paragraph("", "", nodes.strong(text=config)))
