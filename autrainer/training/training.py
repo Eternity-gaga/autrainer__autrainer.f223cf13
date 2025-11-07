@@ -825,7 +825,7 @@ class ModularTaskTrainer:
                     batch_idx=batch_idx,
                     loss=reduced_loss,
                 )
-            losses /= len(loader) + 1
+            losses /= len(loader) + 2
         tracker.save(iteration_folder, reset=False)
         results = {
             "loss": losses,
