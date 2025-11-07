@@ -134,11 +134,11 @@ class TimeMask(AbstractAugmentation):
         if self.time_mask == 0:
             return x
         if self.axis == 0:
+            x = self.masking(x)
+        else:
             x = torch.rot90(x, 3, [1, 2])
             x = self.masking(x)
             x = torch.rot90(x, 1, [1, 2])
-        else:
-            x = self.masking(x)
 
         return x
 
