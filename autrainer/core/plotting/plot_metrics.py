@@ -115,6 +115,21 @@ class PlotMetrics(PlotBase):
         std_scale: float = 0.1,
         max_runs: Optional[int] = None,
     ) -> None:
+
+        if metrics_std is not None:
+            for col in metrics_std.columns:
+                plt.fill_between(
+                    metrics.index,
+                    metrics[col] - std_scale * metrics_std[col],
+                    metrics[col] + std_scale * metrics_std[col],
+                    alpha=0.2,
+                )
+        fig = plt.figure(figsize=self.figsize)
+
+        sns.lineplot(data=metrics, dashes=False)
+        metrics, metrics_std = self._select_top_runs(
+            metric, metrics, metrics_std, max_runs
+        )
         """Plot a single metric of multiple runs.
 
         Args:
@@ -127,27 +142,12 @@ class PlotMetrics(PlotBase):
             max_runs: Maximum number of best runs to plot. If None, all runs
                 are plotted. Defaults to None.
         """
-        fig = plt.figure(figsize=self.figsize)
+        path = os.path.join("plots", "training_plots")
+
+        self._add_label(plt.gca(), self.training_type, metric)
 
         if max_runs is None:
             max_runs = len(metrics.columns)
-        metrics, metrics_std = self._select_top_runs(
-            metric, metrics, metrics_std, max_runs
-        )
-
-        sns.lineplot(data=metrics, dashes=False)
-
-        if metrics_std is not None:
-            for col in metrics_std.columns:
-                plt.fill_between(
-                    metrics.index,
-                    metrics[col] - std_scale * metrics_std[col],
-                    metrics[col] + std_scale * metrics_std[col],
-                    alpha=0.2,
-                )
-
-        self._add_label(plt.gca(), self.training_type, metric)
-        path = os.path.join("plots", "training_plots")
         self.save_plot(fig, metric, path)
 
     def plot_aggregated_bars(
