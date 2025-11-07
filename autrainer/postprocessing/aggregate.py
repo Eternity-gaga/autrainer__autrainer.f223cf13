@@ -249,12 +249,6 @@ class AggregateGrid:
 
     def _aggregate_metrics(self, agg_name: str, run_list: list):
         dfs = []
-        for run in run_list:
-            df = pd.read_csv(
-                os.path.join(self.training_directory, run, "metrics.csv"),
-                index_col="iteration",
-            )
-            dfs.append(df)
         cfg = OmegaConf.load(
             os.path.join(
                 self.output_directory, agg_name, ".hydra", "config.yaml"
@@ -293,17 +287,6 @@ class AggregateGrid:
         plotter.plot_run(df)
 
         loggers = []
-        for logger in cfg.get("loggers", []):
-            loggers.append(
-                autrainer.instantiate_shorthand(
-                    logger,
-                    instance_of=AbstractLogger,
-                    exp_name=self.experiment_id + "." + self.aggregate_name,
-                    run_name=agg_name,
-                    metrics=metric_fns,
-                    tracking_metric=tracking_metric,
-                )
-            )
         timers = load_yaml(
             os.path.join(self.output_directory, agg_name, "timer.yaml")
         )
@@ -312,30 +295,3 @@ class AggregateGrid:
                 self.output_directory, agg_name, "_test", "test_holistic.yaml"
             )
         )
-        for logger in loggers:
-            logger.setup()
-            logger.log_params(cfg)
-            logger.log_timers(
-                {
-                    "time.train.mean": timers["train"]["mean"],
-                    "time.dev.mean": timers["dev"]["mean"],
-                    "time.test.mean": timers["test"]["mean"],
-                }
-            )
-            for iteration in df.index:
-                metrics = df.loc[iteration].to_dict()
-                metrics = {
-                    k: v for k, v in metrics.items() if not k.endswith(".std")
-                }
-                logger.log_metrics(metrics, iteration)
-            logger.log_metrics(
-                {"test_" + k: v["all"] for k, v in test_metrics.items()}
-            )
-            logger.log_artifact(
-                os.path.join(agg_name, ".hydra", "config.yaml"),
-                self.output_directory,
-            )
-            logger.log_artifact(
-                os.path.join(agg_name, "metrics.csv"), self.output_directory
-            )
-            logger.end_run()
