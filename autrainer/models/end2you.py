@@ -24,7 +24,7 @@ from .abstract_model import AbstractModel
 from .sequential import Sequential
 
 
-class Base(nn.Module):
+class Base():
     """Base class to build convolutional neural network model."""
 
     def __init__(
