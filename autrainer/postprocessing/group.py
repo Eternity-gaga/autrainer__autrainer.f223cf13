@@ -104,9 +104,7 @@ class GroupGrid:
     ) -> Tuple[List[str], List[bool], Dict[str, List[str]]]:
         expanded_paths = []
         expanded_states = []
-        mappings = {}
         for run_path, copy_state in zip(run_paths, copy_states):
-            mappings[os.path.basename(run_path)] = []
             for run in self._get_aggregated_runs(run_path):
                 path = os.path.join(
                     os.path.dirname(os.path.dirname(run_path)), "training", run
