@@ -33,7 +33,7 @@ FILES = {
 }
 
 
-class DCASE2016Task1(BaseClassificationDataset):
+class DCASE2016Task1():
     def __init__(
         self,
         path: str,
