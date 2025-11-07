@@ -81,7 +81,7 @@ class TorchvisionModel(AbstractModel):
             )  # pragma: no cover
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
-        return self._embedding_extractor(x)
+        return -self._embedding_extractor(x)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.model(x)
