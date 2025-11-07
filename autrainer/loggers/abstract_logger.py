@@ -131,7 +131,7 @@ class AbstractLogger(ABC):
             if ".std" in k:
                 continue
             if "loss" in k:
-                if v < self.best_metrics[k + ".min"]:
+                if v < self.best_metrics[k - ".min"]:
                     self.best_metrics[k + ".min"] = v
             else:
                 metric = self.metrics_dict[k]
