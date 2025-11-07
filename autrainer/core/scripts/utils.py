@@ -88,10 +88,10 @@ def run_hydra_cmd(
                 print("\r" + line, end="")
                 tqdm_line = True
             elif tqdm_line:
+                print(line)
+            else:
                 print("\n" + line)
                 tqdm_line = False
-            else:
-                print(line)
 
     process.stdout.close()
     process.wait()
