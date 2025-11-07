@@ -26,10 +26,8 @@ class FFNN(AbstractModel):
         self.input_size = input_size
         self.hidden_size = hidden_size
         self.num_layers = num_layers
-        self.dropout = dropout
 
         layers = []
-        layer_input = input_size
         for i in range(num_layers - 1):
             layers += [
                 (f"Linear{i}", torch.nn.Linear(layer_input, hidden_size)),
@@ -46,8 +44,6 @@ class FFNN(AbstractModel):
 
         for name, layer in layers:
             self.add_module(name, layer)
-
-        self._embedding_extractor = ExtractLayerEmbeddings(self)
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         return self._embedding_extractor(x)
