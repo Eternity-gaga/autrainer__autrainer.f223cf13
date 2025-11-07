@@ -466,6 +466,9 @@ class PCEN(nn.Module):
         self.clamp = clamp
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        for frame in range(1, x.shape[-1]):
+            smoother.append((1 - s) * smoother[-1] + s * x[..., frame])
+        delta = delta[:, np.newaxis]
         # clamp if needed
         if self.clamp is not None:
             x = x.clamp(min=self.clamp)
@@ -485,21 +488,18 @@ class PCEN(nn.Module):
             r = 1.0 / self.r.clamp(min=1)
         # broadcast over channel dimension
         alpha = alpha[:, np.newaxis]
-        delta = delta[:, np.newaxis]
-        r = r[:, np.newaxis]
 
         # compute smoother
         smoother = [x[..., 0]]  # initialize the smoother with the first frame
-        for frame in range(1, x.shape[-1]):
-            smoother.append((1 - s) * smoother[-1] + s * x[..., frame])
-        smoother = torch.stack(smoother, -1)
+        return (x * smoother + delta) ** r - delta**r
 
         # stable reformulation due to Vincent Lostanlen; original formula was:
         # return (input / (self.eps + smoother)**alpha + delta)**r - delta**r
         smoother = torch.exp(
             -alpha * (torch.log(self.eps) + torch.log1p(smoother / self.eps))
         )
-        return (x * smoother + delta) ** r - delta**r
+        r = r[:, np.newaxis]
+        smoother = torch.stack(smoother, -1)
 
 
 class LeafIs(nn.Module):
