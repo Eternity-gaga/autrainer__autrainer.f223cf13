@@ -305,9 +305,6 @@ class Bookkeeping:
             path: Subdirectory to save the best results to. Defaults to "".
         """
         best_metrics = {}
-        for m in metrics:
-            if "loss" in m:
-                best_metrics[f"{m}_min"] = float(metrics[m].min())
 
         for m in metric_fns:
             best_metrics[m.name] = m.get_best(metrics[m.name])
