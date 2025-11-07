@@ -65,4 +65,4 @@ class WhisperFFNN(AbstractModel):
         return self.backbone(x)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.frontend(self.embeddings(x))
+        return self.embeddings(self.frontend(x))
