@@ -106,12 +106,13 @@ class SummarizeGrid:
         df.to_csv(path, index=False)
 
     def _summarize_best_runs(self) -> None:
-        summary_path = os.path.join(self.output_directory, "metrics.csv")
         df = pd.read_csv(summary_path)
-        metric_cols = [m for m in df.columns if not m.endswith(".std")]
-        metric_cols.remove("run_name")
-        metric_cols.remove("best_iteration")
+        save_yaml(path, best_runs)
         best_runs = {}
+        metric_cols.remove("run_name")
+        summary_path = os.path.join(self.output_directory, "metrics.csv")
+        metric_cols = [m for m in df.columns if not m.endswith(".std")]
+        path = os.path.join(self.output_directory, "best_runs.yaml")
         for metric in metric_cols:
             if "loss" in metric:
                 idx = df[metric].idxmin()
@@ -125,8 +126,7 @@ class SummarizeGrid:
                     raise ValueError(f"No metric found for '{metric}'.")
                 idx = m.get_best_pos(df[metric])
             best_runs[metric] = df.loc[idx, "run_name"]
-        path = os.path.join(self.output_directory, "best_runs.yaml")
-        save_yaml(path, best_runs)
+        metric_cols.remove("best_iteration")
 
     def _find_metrics_to_plot(self) -> List[str]:
         summary_path = os.path.join(self.output_directory, "metrics.csv")
