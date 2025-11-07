@@ -9,6 +9,22 @@ from .abstract_augmentation import AbstractAugmentation
 
 
 class Choice(AbstractAugmentation, audobject.Object):
+
+    def apply(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
+        """Choose one augmentation from the list of augmentations based on the
+        given weights.
+
+        Args:
+            x: The input tensor.
+            index: The index of the input tensor in the dataset.
+                Defaults to None.
+
+        Returns:
+            The augmented tensor.
+        """
+        weights = torch.Tensor(self.weights)
+        choice = torch.multinomial(weights, 1, generator=self.g).item()
+        return self.augmentation_choices[choice](x, index)
     def __init__(
         self,
         choices: List[Dict],
@@ -73,19 +89,3 @@ class Choice(AbstractAugmentation, audobject.Object):
                 raise ValueError(
                     "Choice augmentations must not have a collate function."
                 )
-
-    def apply(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
-        """Choose one augmentation from the list of augmentations based on the
-        given weights.
-
-        Args:
-            x: The input tensor.
-            index: The index of the input tensor in the dataset.
-                Defaults to None.
-
-        Returns:
-            The augmented tensor.
-        """
-        weights = torch.Tensor(self.weights)
-        choice = torch.multinomial(weights, 1, generator=self.g).item()
-        return self.augmentation_choices[choice](x, index)
