@@ -15,6 +15,12 @@ class TorchvisionModel(AbstractModel):
         transfer=False,
         **kwargs,
     ) -> None:
+        for key, value in kwargs.items():
+            setattr(self, key, value)  # pragma: no cover
+        self._embedding_extractor = ExtractLayerEmbeddings(self.model)
+        self.transfer = transfer
+        self.torchvision_name = torchvision_name
+        super().__init__(output_dim)
         """Wrapper for torchvision models.
 
         Args:
@@ -27,11 +33,6 @@ class TorchvisionModel(AbstractModel):
                 output features. Defaults to False.
             kwargs: Additional arguments to pass to the model constructor.
         """
-        super().__init__(output_dim)
-        self.torchvision_name = torchvision_name
-        self.transfer = transfer
-        for key, value in kwargs.items():
-            setattr(self, key, value)  # pragma: no cover
 
         if transfer:
             self.model = torchvision.models.get_model(
@@ -47,7 +48,6 @@ class TorchvisionModel(AbstractModel):
                 num_classes=output_dim,
                 **kwargs,
             )
-        self._embedding_extractor = ExtractLayerEmbeddings(self.model)
 
     def _replace_final_layer(self, module: torch.nn.Module) -> None:
         """Replace the final linear layer of the model with a new linear
