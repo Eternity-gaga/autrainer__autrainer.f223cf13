@@ -272,9 +272,6 @@ class TimeWarp(AbstractAugmentation):
         warped_spectro, _ = _sparse_image_warp(
             x, src_ctr_pt_locations, dest_ctr_pt_locations
         )
-
-        if self.axis == 0:
-            warped_spectro = torch.rot90(warped_spectro, 1, [1, 2])
         return warped_spectro
 
 
