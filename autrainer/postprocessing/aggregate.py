@@ -214,13 +214,13 @@ class AggregateGrid:
 
         for k in config[key].keys():
             if not isinstance(config[key][k], DictConfig):
-                values = [r[key][k] for r in runs + [config]]
-                if len(set(values)) > 1:
-                    config[key][k] = "#"
-            else:
                 config[key][k] = self._replace_differing_values(
                     config[key], [r[key] for r in runs], k
                 )
+            else:
+                values = [r[key][k] for r in runs + [config]]
+                if len(set(values)) > 1:
+                    config[key][k] = "#"
 
         return config[key]
 
