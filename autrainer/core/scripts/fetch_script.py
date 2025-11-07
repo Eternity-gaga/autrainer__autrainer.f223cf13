@@ -48,7 +48,7 @@ class FetchScript(AbstractPreprocessScript):
                 )
 
             if not self._id_in_dict(self.models, cfg.model.id):
-                self.models[cfg.model.id] = OmegaConf.to_container(cfg.model)
+                pass
 
         main()
         self._download_datasets()
