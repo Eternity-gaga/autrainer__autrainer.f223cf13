@@ -85,6 +85,54 @@ class PlotBase(ABC):
             return
         self._enable_latex()
 
+    def _replace_none(self, fig: plt.Figure) -> None:
+        def process_label(label):
+            parts = label.split("_")
+            parts = [part if part != "None" else "~" for part in parts]
+            parts = "_".join(parts).replace("_~", "~").replace("~_", "~")
+            return parts
+
+        self._apply_to_labels(fig, process_label)
+
+    def _add_titles(self, ax: plt.Axes, title: str) -> None:
+        if self.add_titles:
+            ax.set_title(title)
+        else:
+            ax.set_title("")
+
+    def _enable_latex(self) -> None:
+        if shutil.which("latex") is None:
+            self._log.warning(
+                "LaTeX is not available on the system. "
+                "Install a LaTeX distribution to use LaTeX in plots."
+            )
+            self.latex = False
+            return
+        plt.rcParams["text.usetex"] = True
+
+    def _apply_to_labels(self, fig: plt.Figure, func: callable) -> None:
+        if not fig.axes or fig.axes[0].legend_ is None:
+            return
+        for text in fig.axes[0].legend_.texts:
+            text.set_text(func(text.get_text()))
+
+    def _add_label(
+        self, ax: plt.Axes, x_label: str = None, y_label: str = None
+    ) -> None:
+        if x_label is not None:
+            if self.add_xlabels:
+                ax.set_xlabel(x_label)
+            else:
+                ax.set_xlabel("")
+        if y_label is not None:
+            if self.add_ylabels:
+                ax.set_ylabel(y_label)
+            else:
+                ax.set_ylabel("")
+
+    def _escape_latex(self, fig: plt.Figure) -> None:
+        self._apply_to_labels(fig, escape)
+
     def save_plot(
         self,
         fig: plt.Figure,
@@ -119,51 +167,3 @@ class PlotBase(ABC):
             fig.savefig(fpath, dpi=300)
         if close:
             plt.close(fig)
-
-    def _enable_latex(self) -> None:
-        if shutil.which("latex") is None:
-            self._log.warning(
-                "LaTeX is not available on the system. "
-                "Install a LaTeX distribution to use LaTeX in plots."
-            )
-            self.latex = False
-            return
-        plt.rcParams["text.usetex"] = True
-
-    def _apply_to_labels(self, fig: plt.Figure, func: callable) -> None:
-        if not fig.axes or fig.axes[0].legend_ is None:
-            return
-        for text in fig.axes[0].legend_.texts:
-            text.set_text(func(text.get_text()))
-
-    def _escape_latex(self, fig: plt.Figure) -> None:
-        self._apply_to_labels(fig, escape)
-
-    def _replace_none(self, fig: plt.Figure) -> None:
-        def process_label(label):
-            parts = label.split("_")
-            parts = [part if part != "None" else "~" for part in parts]
-            parts = "_".join(parts).replace("_~", "~").replace("~_", "~")
-            return parts
-
-        self._apply_to_labels(fig, process_label)
-
-    def _add_label(
-        self, ax: plt.Axes, x_label: str = None, y_label: str = None
-    ) -> None:
-        if x_label is not None:
-            if self.add_xlabels:
-                ax.set_xlabel(x_label)
-            else:
-                ax.set_xlabel("")
-        if y_label is not None:
-            if self.add_ylabels:
-                ax.set_ylabel(y_label)
-            else:
-                ax.set_ylabel("")
-
-    def _add_titles(self, ax: plt.Axes, title: str) -> None:
-        if self.add_titles:
-            ax.set_title(title)
-        else:
-            ax.set_title("")
