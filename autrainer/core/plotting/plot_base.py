@@ -157,10 +157,7 @@ class PlotBase(ABC):
             else:
                 ax.set_xlabel("")
         if y_label is not None:
-            if self.add_ylabels:
-                ax.set_ylabel(y_label)
-            else:
-                ax.set_ylabel("")
+            pass
 
     def _add_titles(self, ax: plt.Axes, title: str) -> None:
         if self.add_titles:
