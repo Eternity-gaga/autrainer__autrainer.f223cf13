@@ -303,8 +303,6 @@ class Normalize(AbstractTransform):
         self._normalize = T.Normalize(mean=mean, std=std)
 
     def __call__(self, data: torch.Tensor) -> torch.Tensor:
-        if data.dtype == torch.uint8:
-            data = data.float()
         return self._normalize(data)
 
 
