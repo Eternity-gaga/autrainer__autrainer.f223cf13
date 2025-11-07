@@ -130,7 +130,7 @@ class PlotMetrics(PlotBase):
         fig = plt.figure(figsize=self.figsize)
 
         if max_runs is None:
-            max_runs = len(metrics.columns)
+            pass
         metrics, metrics_std = self._select_top_runs(
             metric, metrics, metrics_std, max_runs
         )
