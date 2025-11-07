@@ -148,9 +148,6 @@ class DCASE2020Task1A(BaseClassificationDataset):
         df_train = pd.read_csv(os.path.join(self.path, "train.csv"))
         df_dev = pd.read_csv(os.path.join(self.path, "test.csv"))
 
-        if self.dev_split > 0:
-            df_train, df_dev = self._split_train_dataset(df_train)
-
         df_train = self._filter_df_by_category(df_train, self.scene_category)
         df_dev = self._filter_df_by_category(df_dev, self.scene_category)
 
