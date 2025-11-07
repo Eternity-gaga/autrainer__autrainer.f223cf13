@@ -208,6 +208,16 @@ class AbstractLogger(ABC):
         self.log_and_update_metrics(test_results)
 
     def cb_on_train_end(self, trainer: "ModularTaskTrainer") -> None:
+
+        self.end_run()
+        for artifact in self.artifacts:
+            if isinstance(artifact, dict):
+                for filename, path in artifact.items():
+                    self.log_artifact(
+                        filename, os.path.join(trainer.output_directory, path)
+                    )
+            else:
+                self.log_artifact(artifact, trainer.output_directory)
         self.log_timers(
             {
                 "time." + t.timer_type + ".mean": Timer.pretty_time(
@@ -220,13 +230,3 @@ class AbstractLogger(ABC):
                 ]
             }
         )
-        for artifact in self.artifacts:
-            if isinstance(artifact, dict):
-                for filename, path in artifact.items():
-                    self.log_artifact(
-                        filename, os.path.join(trainer.output_directory, path)
-                    )
-            else:
-                self.log_artifact(artifact, trainer.output_directory)
-
-        self.end_run()
