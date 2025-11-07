@@ -108,9 +108,6 @@ class DCASE2018Task3(BaseClassificationDataset):
         df_train = pd.read_csv(os.path.join(self.path, "train.csv"))
         df_dev = pd.read_csv(os.path.join(self.path, "test.csv"))
 
-        if self.dev_split > 0:
-            df_train, df_dev = self._split_train_dataset(df_train)
-
         return df_train, df_dev
 
     def _split_train_dataset(
