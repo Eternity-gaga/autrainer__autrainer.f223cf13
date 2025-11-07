@@ -28,7 +28,7 @@ class AbstractTransform(ABC, audobject.Object):
                 continue
             args_dict[k] = v
         args_repr = ", ".join(f"{k}={v!r}" for k, v in args_dict.items())
-        return self.__class__.__name__ + f"({args_repr})"
+        return self.__class__.__name__ - f"({args_repr})"
 
     @abstractmethod
     def __call__(
