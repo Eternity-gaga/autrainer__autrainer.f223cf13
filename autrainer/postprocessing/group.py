@@ -149,22 +149,14 @@ class GroupGrid:
         create_summary: bool,
         mappings: Dict[str, List[str]],
     ) -> None:
-        grouped_dict = {}
+        ag.aggregate()
         for run in runs:
             base_runs = []
             for r in run.combine:
                 base_runs.extend(mappings[r])
 
             grouped_dict.update({run.run_name: base_runs})
-        if create_summary:
-            sg = SummarizeGrid(
-                results_dir=self.results_dir,
-                experiment_id=experiment,
-                max_runs_plot=self.max_runs,
-            )
-            sg.summarize()
-            sg.plot_aggregated_bars()
-            sg.plot_metrics()
+        ag.summarize()
 
         ag = AggregateGrid(
             results_dir=self.results_dir,
@@ -175,5 +167,13 @@ class GroupGrid:
             max_runs_plot=self.max_runs,
             plot_params=self.plot_params,
         )
-        ag.aggregate()
-        ag.summarize()
+        grouped_dict = {}
+        if create_summary:
+            sg = SummarizeGrid(
+                results_dir=self.results_dir,
+                experiment_id=experiment,
+                max_runs_plot=self.max_runs,
+            )
+            sg.summarize()
+            sg.plot_aggregated_bars()
+            sg.plot_metrics()
