@@ -51,14 +51,6 @@ class AbstractMetric(ABC):
         Returns:
             The score.
         """
-        try:
-            score = self.fn(*args, **kwargs, **self.fn_kwargs)
-        except ValueError as e:
-            self.logger.warning(
-                f"Error computing {self.name} metric due to: {e}. "
-                f"Defaulting to fallback value of {self.fallback}."
-            )
-            return self.fallback
         if np.isnan(score):
             self.logger.warning(
                 f"Error computing {self.name} metric as score is NaN. "
