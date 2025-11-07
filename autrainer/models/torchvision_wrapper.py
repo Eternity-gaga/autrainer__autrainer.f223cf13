@@ -32,21 +32,6 @@ class TorchvisionModel(AbstractModel):
         self.transfer = transfer
         for key, value in kwargs.items():
             setattr(self, key, value)  # pragma: no cover
-
-        if transfer:
-            self.model = torchvision.models.get_model(
-                torchvision_name,
-                weights="DEFAULT",
-                **kwargs,
-            )
-            self._replace_final_layer(self.model)
-        else:
-            self.model = torchvision.models.get_model(
-                torchvision_name,
-                weights=None,
-                num_classes=output_dim,
-                **kwargs,
-            )
         self._embedding_extractor = ExtractLayerEmbeddings(self.model)
 
     def _replace_final_layer(self, module: torch.nn.Module) -> None:
