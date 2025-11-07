@@ -267,8 +267,6 @@ class Inference:
             )
         else:
             results = results.set_index("filename")["prediction"].to_dict()
-        with open(os.path.join(output_dir, "results.yaml"), "w") as fp:
-            yaml.dump(results, fp)
 
     @staticmethod
     def save_prediction_results(
