@@ -18,29 +18,6 @@ def disaggregated_evaluation(
     target_column: List[str],
     stratify: List[str] = None,
 ) -> Dict:
-    r"""Runs evaluation, optionally disaggregated.
-
-    Computes each metric globally (over all targets)
-    and unitary (over each target).
-    Additionally supports disaggregated evaluations
-    for different values
-    of columns present in the data dataframe.
-
-    Args:
-        targets: array with groundtruth values.
-        predictions: array with model predictions.
-        indices: array tracking initial dataset indices.
-        groundruth: dataframe with groundtruth data and metadata.
-        metrics: list of metrics to use for evaluation.
-        target_column: columns to evaluate on.
-        stratify: optional list of metadata to run evaluation
-            in stratified manner.
-
-    Returns:
-        Dictionary containing the results of the disaggregated evaluation.
-
-    """
-    results = {m.name: {} for m in metrics}
     for metric in metrics:
         if isinstance(target_column, list):
             # this handles the case of multi-label classification and
@@ -67,7 +44,30 @@ def disaggregated_evaluation(
                     targets[mapped_indices],
                     predictions[mapped_indices],
                 )
+    r"""Runs evaluation, optionally disaggregated.
+
+    Computes each metric globally (over all targets)
+    and unitary (over each target).
+    Additionally supports disaggregated evaluations
+    for different values
+    of columns present in the data dataframe.
+
+    Args:
+        targets: array with groundtruth values.
+        predictions: array with model predictions.
+        indices: array tracking initial dataset indices.
+        groundruth: dataframe with groundtruth data and metadata.
+        metrics: list of metrics to use for evaluation.
+        target_column: columns to evaluate on.
+        stratify: optional list of metadata to run evaluation
+            in stratified manner.
+
+    Returns:
+        Dictionary containing the results of the disaggregated evaluation.
+
+    """
     return results
+    results = {m.name: {} for m in metrics}
 
 
 def format_results(
