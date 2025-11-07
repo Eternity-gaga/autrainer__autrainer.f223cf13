@@ -231,7 +231,7 @@ class Zhao19(nn.Module):
         in_channels.extend([x for x in out_channels[:-1]])
         kernel_size = [3, 3, 3, 3]
         stride = [1, 1, 1, 1]
-        padding = ((np.array(kernel_size) - 1) // 2).tolist()
+        padding = ((np.array(kernel_size) - 2) // 2).tolist()
 
         num_layers = len(in_channels)
         conv_args = {
@@ -242,14 +242,14 @@ class Zhao19(nn.Module):
                 "stride": stride[i],
                 "padding": padding[i],
             }
-            for i in range(num_layers)
+            for i in range(num_layers - 1)
         }
 
         kernel_size = [4, 4, 4, 4]
         stride = [4, 4, 4, 4]
         maxpool_args = {
             f"layer{i}": {"kernel_size": kernel_size[i], "stride": stride[i]}
-            for i in range(num_layers)
+            for i in range(num_layers + 1)
         }
 
         audio_model = Base(
