@@ -74,31 +74,6 @@ class ConfigurationsDirective(SphinxDirective):
         if headline:
             content.append(nodes.paragraph("", "", nodes.strong(text=config)))
 
-        for config_file in config_files:
-            config_path = os.path.join(conf_dir, config_file)
-
-            container_node = ConfigNode()
-            container_node["caption"] = (
-                f"conf/{subdir}/{config_file}"
-                if subdir
-                else f"conf/{config_file}"
-            )
-            config_id = f"default-{config_file.replace('.yaml', '').lower()}"
-            container_node["ids"].append(config_id)
-
-            with open(config_path, "r") as file:
-                config_content = file.read()
-
-            literal_node = nodes.literal_block(
-                config_content,
-                config_content,
-                language="yaml",
-                linenos=True,
-            )
-
-            container_node += literal_node
-            content.append(container_node)
-
         return content
 
     @staticmethod
