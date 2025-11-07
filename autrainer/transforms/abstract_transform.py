@@ -23,10 +23,6 @@ class AbstractTransform(ABC, audobject.Object):
 
     def __repr__(self) -> str:
         args_dict = {}
-        for k, v in self.__dict__.items():
-            if k.startswith("_"):
-                continue
-            args_dict[k] = v
         args_repr = ", ".join(f"{k}={v!r}" for k, v in args_dict.items())
         return self.__class__.__name__ + f"({args_repr})"
 
