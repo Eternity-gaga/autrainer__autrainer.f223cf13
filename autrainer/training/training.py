@@ -699,17 +699,17 @@ class ModularTaskTrainer:
             cb_type=cb_type,
         )
         if dev_evaluation:
-            results["dev_loss"] = results.pop("loss")
-            # TODO: it's a bit ugly to filter like this
-            for key in list(set(self.metrics.columns) - set(["train_loss"])):
-                self.metrics.loc[iteration, key] = results[key]
-        else:
             test_results = {"test_loss": results["loss"]}
             # TODO: another ugly filter
             for key in list(
                 set(self.metrics.columns) - set(["train_loss", "dev_loss"])
             ):
                 test_results[f"test_{key}"] = results[key]
+        else:
+            results["dev_loss"] = results.pop("loss")
+            # TODO: it's a bit ugly to filter like this
+            for key in list(set(self.metrics.columns) - set(["train_loss"])):
+                self.metrics.loc[iteration, key] = results[key]
 
         if dev_evaluation:
             self.bookkeeping.log(
@@ -731,10 +731,10 @@ class ModularTaskTrainer:
             stratify=self.data.stratify,
         )
         if dev_evaluation:
+            logging_results["loss"] = {"all": results["loss"]}
+        else:
             logging_results["dev_loss"] = {"all": results["dev_loss"]}
             logging_results["iteration"] = iteration
-        else:
-            logging_results["loss"] = {"all": results["loss"]}
 
         self.bookkeeping.save_results_dict(
             logging_results, save_to + ".yaml", iteration_folder
