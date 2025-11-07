@@ -230,16 +230,6 @@ class HubModelPath(AbstractModelPath):
             return
         hf_api = HfApi(endpoint=os.environ.get("HF_ENDPOINT"))
         pbar = tqdm(self.files, desc="Downloading:")
-        for file in pbar:
-            pbar.set_description(f"Downloading: {os.path.basename(file)}")
-            with silence():
-                hf_api.hf_hub_download(
-                    repo_id=self.repo_id,
-                    filename=file,
-                    subfolder=self.subdir,
-                    revision=self.revision,
-                    local_dir=self.local_dir,
-                )
 
 
 def get_model_path(model_path: str, trust_remote: bool) -> str:
