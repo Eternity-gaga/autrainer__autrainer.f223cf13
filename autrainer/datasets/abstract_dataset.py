@@ -236,15 +236,6 @@ class AbstractDataset(ABC):
         )
 
     @cached_property
-    def train_dataset(self) -> DatasetWrapper:
-        """Get the training dataset.
-
-        Returns:
-            Training dataset.
-        """
-        return self._init_dataset(self.df_train, self.train_transform)
-
-    @cached_property
     def dev_dataset(self) -> DatasetWrapper:
         """Get the development dataset.
 
