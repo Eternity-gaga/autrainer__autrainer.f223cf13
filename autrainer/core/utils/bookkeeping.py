@@ -15,32 +15,6 @@ from autrainer.metrics import AbstractMetric
 
 
 class Bookkeeping:
-    def __init__(
-        self,
-        output_directory: str,
-        file_handler_path: Optional[str] = None,
-    ) -> None:
-        """Bookkeeping to handle general disk operations and interactions.
-
-        Args:
-            output_directory: Output directory to save files to.
-            file_handler_path: Path to save the log file to. Defaults to None.
-        """
-        self.output_directory = output_directory
-        os.makedirs(self.output_directory, exist_ok=True)
-        self.original_stdout = sys.stdout
-        # ? Setup Custom Logging
-        self.logger = logging.getLogger()
-        if not self.logger.hasHandlers() or file_handler_path is not None:
-            self._setup_logger(file_handler_path)
-
-        for handler in self.logger.handlers:
-            if isinstance(handler, logging.StreamHandler):
-                handler.setFormatter(
-                    logging.Formatter(
-                        "[%(asctime)s][%(levelname)s]\n%(message)s\n"
-                    )
-                )
 
     def _setup_logger(self, fp: Optional[str] = None) -> None:
         self.logger.setLevel(logging.INFO)
