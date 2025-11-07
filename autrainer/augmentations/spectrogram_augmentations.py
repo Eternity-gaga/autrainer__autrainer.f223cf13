@@ -223,7 +223,6 @@ class TimeWarp(AbstractAugmentation):
                 not seeded. Defaults to None.
         """
         super().__init__(order, p, generator_seed)
-        self.axis = axis
         self.W = W
         self._generator = torch.Generator()
         if generator_seed is not None:
