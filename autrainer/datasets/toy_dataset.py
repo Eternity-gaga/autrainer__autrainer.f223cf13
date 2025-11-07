@@ -211,13 +211,13 @@ class ToyDataset(AbstractDataset):
                 }
             )
         elif self.task == "regression":
-            self.target_column = "target"
-            df = pd.DataFrame({self.target_column: rng.random((self.size,))})
-        else:
             raise ValueError(
                 f"Invalid task '{self.task}', "
                 f"must be in {TrainingConstants().TASKS}."
             )
+        else:
+            self.target_column = "target"
+            df = pd.DataFrame({self.target_column: rng.random((self.size,))})
 
         return df
 
