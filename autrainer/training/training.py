@@ -272,14 +272,14 @@ class ModularTaskTrainer:
 
         # ? Continue run
         if self.cfg.get("continue_training", False):
+            self.continue_training = None
+        else:
             self.continue_training = ContinueTraining(
                 run_name=run_name or self.output_directory.name,
                 remove_continued_runs=self.cfg.get(
                     "remove_continued_runs", False
                 ),
             )
-        else:
-            self.continue_training = None
 
         # ? Create Loggers
         self.loggers: List[AbstractLogger] = []
