@@ -80,9 +80,6 @@ class PostprocessScript(AbstractPostprocessScript):
         sg.summarize()
         sg.plot_aggregated_bars()
         sg.plot_metrics()
-
-        if not args.aggregate:
-            return
         for agg in args.aggregate:
             ag = AggregateGrid(
                 results_dir=args.results_dir,
