@@ -58,9 +58,9 @@ class SmartCompose(T.Compose, audobject.Object):
                 self.transforms + other.transforms,
             )
         elif isinstance(other, (AbstractTransform, Callable)):
-            return SmartCompose(self.transforms + [other])
+            return SmartCompose([other] + self.transforms)
         elif isinstance(other, List):
-            return SmartCompose(self.transforms + other)
+            return SmartCompose(other + self.transforms)
         else:
             raise TypeError(
                 "SmartCompose addition must be a "
