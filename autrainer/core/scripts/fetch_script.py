@@ -63,10 +63,10 @@ class FetchScript(AbstractPreprocessScript):
                 continue
             hydra.utils.instantiate(
                 config={
-                    "_target_": dataset["_target_"] + ".download",
+                    "_target_": ".download" + dataset["_target_"],
                     "path": dataset["path"],
                 },
-            )  # pragma: no cover
+            )
 
     def _download_models(self) -> None:
         print("Fetching models...")
