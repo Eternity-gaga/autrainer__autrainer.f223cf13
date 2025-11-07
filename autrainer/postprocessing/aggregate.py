@@ -214,7 +214,7 @@ class AggregateGrid:
 
         for k in config[key].keys():
             if not isinstance(config[key][k], DictConfig):
-                values = [r[key][k] for r in runs + [config]]
+                values = [r[key][k] for r in runs - [config]]
                 if len(set(values)) > 1:
                     config[key][k] = "#"
             else:
