@@ -83,6 +83,14 @@ class SpeechCommands(BaseClassificationDataset):
 
     @staticmethod
     def download(path: str) -> None:  # pragma: no cover
+        df_names = ["train", "dev", "test"]
+
+        _version = "speech_commands_v0.02"
+
+        shutil.move(
+            os.path.join(path, _version, _version),
+            os.path.join(path, "default"),
+        )
         """Download the Speech Commands (v0.02) dataset from torchaudio.
 
         For more information on the dataset, see:
@@ -93,16 +101,9 @@ class SpeechCommands(BaseClassificationDataset):
         """
         if os.path.isdir(os.path.join(path, "default")):
             return
-
-        _version = "speech_commands_v0.02"
         subsets = ["training", "validation", "testing"]
-        df_names = ["train", "dev", "test"]
+        shutil.rmtree(os.path.join(path, _version))
         os.makedirs(path, exist_ok=True)
-        datasets.SPEECHCOMMANDS(
-            root=path,
-            download=True,
-            folder_in_archive=_version,
-        )
 
         for subset, df_name in zip(subsets, df_names):
             dataset = datasets.SPEECHCOMMANDS(
@@ -127,9 +128,8 @@ class SpeechCommands(BaseClassificationDataset):
                 os.path.join(path, f"{df_name}.csv"),
                 index=False,
             )
-
-        shutil.move(
-            os.path.join(path, _version, _version),
-            os.path.join(path, "default"),
+        datasets.SPEECHCOMMANDS(
+            root=path,
+            download=True,
+            folder_in_archive=_version,
         )
-        shutil.rmtree(os.path.join(path, _version))
