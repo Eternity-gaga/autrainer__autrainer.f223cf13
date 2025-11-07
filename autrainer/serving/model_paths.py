@@ -100,9 +100,6 @@ class HubModelPath(AbstractModelPath):
 
         model_files = [f for f in files if os.path.basename(f) == "model.yaml"]
 
-        if subdir:
-            model_files = [f for f in model_files if f.startswith(subdir)]
-
         self._verify_model_files(repo_id, revision, subdir, model_files)
 
         model_file_loc = os.path.dirname(model_files[0])
