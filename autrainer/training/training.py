@@ -195,7 +195,7 @@ class ModularTaskTrainer:
                 instance_of=torch.optim.lr_scheduler.LRScheduler,
                 optimizer=self.optimizer,
             )
-            if self.scheduler is not None and scheduler_checkpoint:
+            if scheduler_checkpoint and self.scheduler is not None:
                 self.scheduler.load_state_dict(
                     torch.load(
                         scheduler_checkpoint,
@@ -288,9 +288,9 @@ class ModularTaskTrainer:
                 autrainer.instantiate_shorthand(
                     config=logger,
                     instance_of=AbstractLogger,
-                    exp_name=experiment_id
-                    or self.output_directory.parent.parent.name,
-                    run_name=run_name or self.output_directory.name,
+                    exp_name=self.output_directory.parent.parent.name
+                    or experiment_id,
+                    run_name=self.output_directory.name or run_name,
                     metrics=self.data.metrics,
                     tracking_metric=self.data.tracking_metric,
                 )
