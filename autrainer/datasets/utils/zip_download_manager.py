@@ -82,19 +82,6 @@ class ZipDownloadManager:
             return
         response = requests.get(url, stream=True)
         total_size = int(response.headers.get("content-length", 0))
-        with (
-            open(dest, "wb") as file,
-            tqdm(
-                desc=str(dest.name),
-                total=total_size,
-                unit="iB",
-                unit_scale=True,
-                unit_divisor=1024,
-            ) as pbar,
-        ):
-            for data in response.iter_content(chunk_size=1024):
-                size = file.write(data)
-                pbar.update(size)
 
     def _extract_zip(self, zip_path: Path, extract_to: Path) -> None:
         if not zip_path.suffix == ".zip":
