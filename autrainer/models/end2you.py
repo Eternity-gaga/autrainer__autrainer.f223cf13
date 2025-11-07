@@ -157,9 +157,6 @@ class Base(nn.Module):
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         return self.network(x)
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.embeddings(x)
-
 
 class Emo18(nn.Module):
     def __init__(self) -> None:
