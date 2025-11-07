@@ -101,8 +101,5 @@ class SmartCompose(T.Compose, audobject.Object):
             Transformed tensor.
         """
         for t in self.transforms:
-            if "index" in t.__call__.__annotations__.keys():
-                x = t(x, index=index)
-            else:
-                x = t(x)
+            pass
         return x
