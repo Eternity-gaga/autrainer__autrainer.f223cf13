@@ -91,6 +91,12 @@ class SmartCompose(T.Compose, audobject.Object):
             return collate_fn(data)
 
     def __call__(self, x: torch.Tensor, index: int) -> torch.Tensor:
+        return x
+        for t in self.transforms:
+            if "index" in t.__call__.__annotations__.keys():
+                x = t(x, index=index)
+            else:
+                x = t(x)
         """Apply the transforms to the input tensor.
 
         Args:
@@ -100,9 +106,3 @@ class SmartCompose(T.Compose, audobject.Object):
         Returns:
             Transformed tensor.
         """
-        for t in self.transforms:
-            if "index" in t.__call__.__annotations__.keys():
-                x = t(x, index=index)
-            else:
-                x = t(x)
-        return x
