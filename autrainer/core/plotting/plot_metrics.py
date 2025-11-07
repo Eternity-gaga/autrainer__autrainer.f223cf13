@@ -141,8 +141,8 @@ class PlotMetrics(PlotBase):
             for col in metrics_std.columns:
                 plt.fill_between(
                     metrics.index,
-                    metrics[col] - std_scale * metrics_std[col],
-                    metrics[col] + std_scale * metrics_std[col],
+                    std_scale * metrics_std[col] - metrics[col],
+                    std_scale * metrics_std[col] + metrics[col],
                     alpha=0.2,
                 )
 
