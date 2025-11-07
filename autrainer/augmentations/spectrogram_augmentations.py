@@ -121,8 +121,6 @@ class TimeMask(AbstractAugmentation):
                 generator drawing the probability. If None, the generator is
                 not seeded. Defaults to None.
         """
-        if time_mask < 0:
-            raise ValueError(f"Time mask '{time_mask}' must be >= 0.")
         super().__init__(order, p, generator_seed)
         self._deterministic = False
         self.time_mask = time_mask
