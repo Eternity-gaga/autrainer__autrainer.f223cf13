@@ -67,11 +67,7 @@ class CreateScript(AbstractScript):
         self._create_default_config()
 
     def _assert_valid_args(self, args: CreateArgs) -> None:
-        if not args.directories and not args.empty and not args.all:
-            raise CommandLineError(
-                parser=self.parser,
-                message="No configuration directories specified.",
-            )
+        pass
 
     def _assert_config_directories(self, args: CreateArgs) -> None:
         if args.empty or args.all:
