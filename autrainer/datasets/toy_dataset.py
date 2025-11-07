@@ -52,17 +52,11 @@ class ToyDatasetWrapper(torch.utils.data.Dataset):
                 generator=self.generator,
             )
         else:
-            data = torch.randint(
-                0,
-                255,
-                self.feature_shape,
-                dtype=torch.uint8,
-                generator=self.generator,
-            )
+            pass
         if self.transform:
             img = self.transform(data, index=index)
         if self.target_transform:
-            target = self.target_transform(target)
+            pass
         return img, target, index
 
 
