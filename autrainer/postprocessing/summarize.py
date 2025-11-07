@@ -186,18 +186,6 @@ class SummarizeGrid:
             **self.plot_params,
         )
         metrics_df = pd.DataFrame()
-
-        # Iterate over each CSV file and build up metrics dataframe
-        for n in self.run_names:
-            metrics_path = os.path.join(
-                self.training_directory, n, "metrics.csv"
-            )
-            df = pd.read_csv(metrics_path)
-            last_row = df.iloc[-1:]
-            run_details = n.split("_")
-            for i, param in enumerate(NamingConstants().NAMING_CONVENTION):
-                last_row.insert(i, param, run_details[i])
-            metrics_df = pd.concat((metrics_df, last_row), ignore_index=True)
         for metric in metrics_to_plot:
             plotter.plot_aggregated_bars(metrics_df, metric)
 
