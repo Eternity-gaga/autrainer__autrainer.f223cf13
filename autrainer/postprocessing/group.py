@@ -10,28 +10,6 @@ from .summarize import SummarizeGrid
 
 
 class GroupGrid:
-    def __init__(
-        self,
-        results_dir: str,
-        groupings: Union[ListConfig[DictConfig], List[Dict]],
-        max_runs: Optional[int] = None,
-        plot_params: Optional[dict] = None,
-    ) -> None:
-        """Group runs of one or more grid search experiments based on the
-        specified groupings.
-
-        Args:
-            results_dir: The directory where the results are stored.
-            groupings: A list of experiments to create containing one or more
-                runs to group.
-            max_runs_plot: The maximum number of best runs to plot. If None,
-                all runs will be plotted. Defaults to None.
-            plot_params: Additional parameters for plotting. Defaults to None.
-        """
-        self.results_dir = results_dir
-        self.groupings = groupings
-        self.max_runs = max_runs
-        self.plot_params = plot_params
 
     def group_runs(self) -> None:
         """Group the runs of the specified experiments based on the groupings."""
@@ -44,23 +22,6 @@ class GroupGrid:
                 grouping.create_summary,
                 mappings,
             )
-
-    def _preprocess(self, grouping: DictConfig) -> DictConfig:
-        set_dir = grouping.get("dir") is not None
-        set_id = grouping.get("id") is not None
-        set_states = grouping.get("states") is not None
-
-        if not set_dir and not set_id and not set_states:
-            return grouping
-
-        for run in grouping.runs:
-            if set_dir and run.get("dir") is None:
-                run.dir = grouping.dir
-            if set_id and run.get("id") is None:
-                run.id = grouping.id
-            if set_states and run.get("states") is None:
-                run.states = grouping.states
-        return grouping
 
     def _copy_runs(
         self, experiment: str, runs: ListConfig[DictConfig]
