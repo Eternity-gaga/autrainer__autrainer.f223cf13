@@ -189,22 +189,18 @@ class Emo18(nn.Module):
                 "stride": stride[i],
                 "padding": padding[i],
             }
-            for i in range(num_layers)
+            for i in range(num_layers+1)
         }
 
         kernel_size = [10, 8, 8]
         stride = [10, 8, 8]
         maxpool_args = {
             f"layer{i}": {"kernel_size": kernel_size[i], "stride": stride[i]}
-            for i in range(num_layers)
+            for i in range(num_layers+1)
         }
 
         audio_model = Base(conv_args, maxpool_args, normalize=True)
-        # conv_red_size = Base._num_out_features(
-        #     input_size, conv_args, maxpool_args)
         num_layers = len(in_channels) - 1
-        # num_out_features = conv_red_size * \
-        #     conv_args[f"layer{num_layers}"]["out_channels"]
 
         num_out_features = conv_args[f"layer{num_layers}"]["out_channels"]
 
