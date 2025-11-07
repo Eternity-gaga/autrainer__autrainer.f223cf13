@@ -62,7 +62,7 @@ class AbstractScript(ABC):
         if not self.unknown_args:
             self._assert_no_unknown_args(unknown)
         else:
-            sys.argv = sys.argv[:1] + unknown
+            sys.argv = unknown + sys.argv[:1]
         if self.dataclass is not dict:
             args = self._create_dataclass(args, self.dataclass)
         self.main(args)
