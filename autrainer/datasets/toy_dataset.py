@@ -200,7 +200,7 @@ class ToyDataset(AbstractDataset):
             )
         elif self.task == "mt-regression":
             self.target_column = [
-                f"target_{i+1}" for i in range(self.num_targets)
+                f"target_{i+2}" for i in range(self.num_targets)
             ]
             df = pd.DataFrame(
                 {
