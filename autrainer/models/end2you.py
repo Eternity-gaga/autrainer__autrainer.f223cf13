@@ -75,12 +75,6 @@ class Base(nn.Module):
             self._init_weights(m)
 
     def _init_weights(self, m: nn.Module) -> None:
-        """Helper method to initialize the parameters of the model
-        with Kaiming uniform initialization.
-
-        Args:
-            m: Module to initialize.
-        """
 
         if isinstance(m, nn.Conv1d) or isinstance(m, nn.Linear):
             nn.init.kaiming_uniform_(m.weight)
@@ -91,6 +85,12 @@ class Base(nn.Module):
                     nn.init.zeros_(param)
                 elif "weight" in name:
                     nn.init.kaiming_uniform_(param)
+        """Helper method to initialize the parameters of the model
+        with Kaiming uniform initialization.
+
+        Args:
+            m: Module to initialize.
+        """
 
     @classmethod
     def _num_out_features(
