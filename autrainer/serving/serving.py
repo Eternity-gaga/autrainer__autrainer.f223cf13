@@ -22,6 +22,77 @@ from autrainer.transforms import SmartCompose
 
 
 class Inference:
+
+    def _delegate_file(
+        self,
+        file: str,
+        fn: Callable,
+        window_fn: Callable,
+    ) -> Union[Tuple[Any, torch.Tensor], torch.Tensor]:
+        x = self.file_handler.load(file)
+        if self._window_length and self._stride_length and self._sample_rate:
+            return window_fn(x)
+        else:
+            return fn(x)
+
+    def _create_windows(self, x: torch.Tensor) -> Tuple[int, int, List[int]]:
+        w_len = int(self._window_length * self._sample_rate)
+        s_len = int(self._stride_length * self._sample_rate)
+        num_windows = (x.shape[1] - w_len) // s_len + 1
+        return w_len, s_len, num_windows
+
+    def predict_file(
+        self,
+        file: str,
+    ) -> Union[
+        Tuple[Any, torch.Tensor, Dict[str, float]],
+        Tuple[Dict[str, Any], Dict[str, torch.Tensor], Dict[str, dict]],
+    ]:
+        """Obtain the model prediction for a single file.
+
+        Args:
+            file: Path to the audio file.
+
+        Returns:
+            Model prediction, output, and probabilties for the file.
+            If sliding window inference is used, the prediction is a dictionary
+            with the offset as the key.
+        """
+        return self._delegate_file(file, self._predict, self._predict_windowed)
+
+    @staticmethod
+    def save_prediction_results(
+        results: pd.DataFrame,
+        output_dir: str,
+    ) -> None:
+        """Save the prediction results to a CSV file.
+
+        Creates a CSV file with the model predictions and outputs.
+
+        Args:
+            results: DataFrame containing the results.
+            output_dir: Output directory to save the results to.
+        """
+        os.makedirs(output_dir, exist_ok=True)
+        results.to_csv(os.path.join(output_dir, "results.csv"), index=False)
+
+    def _embed(self, x: torch.Tensor) -> torch.Tensor:
+        x = self._preprocess_file(x)
+        with torch.inference_mode():
+            embedding = self.model.embeddings(x).cpu().squeeze()
+        return embedding
+
+    def _pad_audio(self, x: torch.Tensor) -> torch.Tensor:
+        if self._min_length is None or self._sample_rate is None:
+            return x
+        min_length = int(self._min_length * self._sample_rate)
+        if x.shape[1] >= min_length:
+            return x
+        return torch.nn.functional.pad(
+            x,
+            (0, min_length - x.shape[1]),
+            value=0,
+        )
     def __init__(
         self,
         model_path: str,
@@ -110,6 +181,123 @@ class Inference:
             ]
             self.preprocess_pipeline = SmartCompose(pipeline)
 
+    def _predict(
+        self,
+        x: torch.Tensor,
+    ) -> Tuple[Any, torch.Tensor, Dict[str, float]]:
+        x = self._preprocess_file(x)
+        with torch.inference_mode():
+            output = self.model(x).cpu()
+        probabilities = self.target_transform.probabilities_inference(output)
+        prediction = self.target_transform.predict_inference(probabilities)
+        decoded_prediction = self.target_transform.decode(prediction)
+        probs_dict = self.target_transform.probabilities_to_dict(
+            probabilities.squeeze()
+        )
+        return decoded_prediction, output, probs_dict
+
+    @staticmethod
+    def save_prediction_yaml(results: pd.DataFrame, output_dir: str) -> None:
+        """Save the prediction results to a YAML file.
+
+        Creates a human-readable YAML file with the prediction results.
+
+        Args:
+            results: DataFrame containing the results.
+            output_dir: Output directory to save the results to.
+        """
+        os.makedirs(output_dir, exist_ok=True)
+        if "offset" in results.columns:
+            results = (
+                results.set_index(["filename", "offset"])["prediction"]
+                .unstack(0)
+                .to_dict()
+            )
+        else:
+            results = results.set_index("filename")["prediction"].to_dict()
+        with open(os.path.join(output_dir, "results.yaml"), "w") as fp:
+            yaml.dump(results, fp)
+
+    def embed_directory(
+        self,
+        directory: str,
+        extension: str,
+        recursive: bool = False,
+        update_frequency: int = 1,
+    ) -> pd.DataFrame:
+        """Obtain the model embeddings for all files in a directory.
+
+        Args:
+            directory: Path to the directory containing audio files.
+            extension: File extension of the audio files.
+            recursive: Whether to search recursively for audio files in
+                subdirectories. Defaults to False.
+            update_frequency: Frequency of progress bar updates. If 0, the
+            progress bar will be disabled. Defaults to 1.
+
+        Returns:
+            DataFrame containing the filename and embedding for each file.
+            If sliding window inference is used, the offset is additionally
+            included.
+        """
+        files = self._collect_files(directory, extension, recursive)
+        records = []
+        for file in tqdm(
+            files,
+            disable=update_frequency == 0,
+            miniters=update_frequency,
+            desc="Inference embedding",
+        ):
+            embedding = self.embed_file(file)
+            if isinstance(embedding, dict):
+                for offset, emb in embedding.items():
+                    records.append(
+                        {
+                            "filename": os.path.relpath(file, directory),
+                            "offset": offset,
+                            "embedding": emb,
+                        }
+                    )
+            else:
+                records.append(
+                    {
+                        "filename": os.path.relpath(file, directory),
+                        "embedding": embedding,
+                    }
+                )
+        return pd.DataFrame(records)
+
+    def __repr__(self) -> str:
+        s = (
+            f"File handler:\n{self.file_handler}"
+            f"Data transform:\n{self.inference_transform}"
+            f"Model:\n{self.model}"
+            f"Label transform:\n{self.target_transform}"
+        )
+        return s
+
+    def embed_file(
+        self,
+        file: str,
+    ) -> Union[torch.Tensor, Dict[str, torch.Tensor]]:
+        """Obtain the model embedding for a single file.
+
+        Args:
+            file: Path to the audio file.
+
+        Returns:
+            Model embedding for the file. If sliding window inference is used,
+            the embedding is a dictionary with the offset as the key.
+        """
+        return self._delegate_file(file, self._embed, self._embed_windowed)
+
+    def _preprocess_file(self, x: torch.Tensor) -> torch.Tensor:
+        x = self._pad_audio(x)
+        x = self.preprocess_pipeline(x, 0)
+        x = self.inference_transform(x, 0)
+        x = x.unsqueeze(0).to(self._device)
+        return x
+
     def predict_directory(
         self,
         directory: str,
@@ -165,127 +353,6 @@ class Inference:
                 )
         return pd.DataFrame(records)
 
-    def embed_directory(
-        self,
-        directory: str,
-        extension: str,
-        recursive: bool = False,
-        update_frequency: int = 1,
-    ) -> pd.DataFrame:
-        """Obtain the model embeddings for all files in a directory.
-
-        Args:
-            directory: Path to the directory containing audio files.
-            extension: File extension of the audio files.
-            recursive: Whether to search recursively for audio files in
-                subdirectories. Defaults to False.
-            update_frequency: Frequency of progress bar updates. If 0, the
-            progress bar will be disabled. Defaults to 1.
-
-        Returns:
-            DataFrame containing the filename and embedding for each file.
-            If sliding window inference is used, the offset is additionally
-            included.
-        """
-        files = self._collect_files(directory, extension, recursive)
-        records = []
-        for file in tqdm(
-            files,
-            disable=update_frequency == 0,
-            miniters=update_frequency,
-            desc="Inference embedding",
-        ):
-            embedding = self.embed_file(file)
-            if isinstance(embedding, dict):
-                for offset, emb in embedding.items():
-                    records.append(
-                        {
-                            "filename": os.path.relpath(file, directory),
-                            "offset": offset,
-                            "embedding": emb,
-                        }
-                    )
-            else:
-                records.append(
-                    {
-                        "filename": os.path.relpath(file, directory),
-                        "embedding": embedding,
-                    }
-                )
-        return pd.DataFrame(records)
-
-    def predict_file(
-        self,
-        file: str,
-    ) -> Union[
-        Tuple[Any, torch.Tensor, Dict[str, float]],
-        Tuple[Dict[str, Any], Dict[str, torch.Tensor], Dict[str, dict]],
-    ]:
-        """Obtain the model prediction for a single file.
-
-        Args:
-            file: Path to the audio file.
-
-        Returns:
-            Model prediction, output, and probabilties for the file.
-            If sliding window inference is used, the prediction is a dictionary
-            with the offset as the key.
-        """
-        return self._delegate_file(file, self._predict, self._predict_windowed)
-
-    def embed_file(
-        self,
-        file: str,
-    ) -> Union[torch.Tensor, Dict[str, torch.Tensor]]:
-        """Obtain the model embedding for a single file.
-
-        Args:
-            file: Path to the audio file.
-
-        Returns:
-            Model embedding for the file. If sliding window inference is used,
-            the embedding is a dictionary with the offset as the key.
-        """
-        return self._delegate_file(file, self._embed, self._embed_windowed)
-
-    @staticmethod
-    def save_prediction_yaml(results: pd.DataFrame, output_dir: str) -> None:
-        """Save the prediction results to a YAML file.
-
-        Creates a human-readable YAML file with the prediction results.
-
-        Args:
-            results: DataFrame containing the results.
-            output_dir: Output directory to save the results to.
-        """
-        os.makedirs(output_dir, exist_ok=True)
-        if "offset" in results.columns:
-            results = (
-                results.set_index(["filename", "offset"])["prediction"]
-                .unstack(0)
-                .to_dict()
-            )
-        else:
-            results = results.set_index("filename")["prediction"].to_dict()
-        with open(os.path.join(output_dir, "results.yaml"), "w") as fp:
-            yaml.dump(results, fp)
-
-    @staticmethod
-    def save_prediction_results(
-        results: pd.DataFrame,
-        output_dir: str,
-    ) -> None:
-        """Save the prediction results to a CSV file.
-
-        Creates a CSV file with the model predictions and outputs.
-
-        Args:
-            results: DataFrame containing the results.
-            output_dir: Output directory to save the results to.
-        """
-        os.makedirs(output_dir, exist_ok=True)
-        results.to_csv(os.path.join(output_dir, "results.csv"), index=False)
-
     @staticmethod
     def save_embeddings(
         results: pd.DataFrame,
@@ -317,55 +384,9 @@ class Inference:
             )
             torch.save(row["embedding"], output_path)
 
-    def _delegate_file(
-        self,
-        file: str,
-        fn: Callable,
-        window_fn: Callable,
-    ) -> Union[Tuple[Any, torch.Tensor], torch.Tensor]:
-        x = self.file_handler.load(file)
-        if self._window_length and self._stride_length and self._sample_rate:
-            return window_fn(x)
-        else:
-            return fn(x)
-
     def _collect_files(self, directory: str, extension: str, recursive: bool):
         pattern = f"**/*.{extension}" if recursive else f"*.{extension}"
         return glob.glob(os.path.join(directory, pattern), recursive=True)
-
-    def _preprocess_file(self, x: torch.Tensor) -> torch.Tensor:
-        x = self._pad_audio(x)
-        x = self.preprocess_pipeline(x, 0)
-        x = self.inference_transform(x, 0)
-        x = x.unsqueeze(0).to(self._device)
-        return x
-
-    def _predict(
-        self,
-        x: torch.Tensor,
-    ) -> Tuple[Any, torch.Tensor, Dict[str, float]]:
-        x = self._preprocess_file(x)
-        with torch.inference_mode():
-            output = self.model(x).cpu()
-        probabilities = self.target_transform.probabilities_inference(output)
-        prediction = self.target_transform.predict_inference(probabilities)
-        decoded_prediction = self.target_transform.decode(prediction)
-        probs_dict = self.target_transform.probabilities_to_dict(
-            probabilities.squeeze()
-        )
-        return decoded_prediction, output, probs_dict
-
-    def _embed(self, x: torch.Tensor) -> torch.Tensor:
-        x = self._preprocess_file(x)
-        with torch.inference_mode():
-            embedding = self.model.embeddings(x).cpu().squeeze()
-        return embedding
-
-    def _create_windows(self, x: torch.Tensor) -> Tuple[int, int, List[int]]:
-        w_len = int(self._window_length * self._sample_rate)
-        s_len = int(self._stride_length * self._sample_rate)
-        num_windows = (x.shape[1] - w_len) // s_len + 1
-        return w_len, s_len, num_windows
 
     def _predict_windowed(
         self,
@@ -401,24 +422,3 @@ class Inference:
             end_time = end_idx / self._sample_rate
             results[f"{start_time:.2f}-{end_time:.2f}"] = embedding
         return results
-
-    def _pad_audio(self, x: torch.Tensor) -> torch.Tensor:
-        if self._min_length is None or self._sample_rate is None:
-            return x
-        min_length = int(self._min_length * self._sample_rate)
-        if x.shape[1] >= min_length:
-            return x
-        return torch.nn.functional.pad(
-            x,
-            (0, min_length - x.shape[1]),
-            value=0,
-        )
-
-    def __repr__(self) -> str:
-        s = (
-            f"File handler:\n{self.file_handler}"
-            f"Data transform:\n{self.inference_transform}"
-            f"Model:\n{self.model}"
-            f"Label transform:\n{self.target_transform}"
-        )
-        return s
