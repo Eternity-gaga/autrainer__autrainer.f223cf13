@@ -160,7 +160,7 @@ class ToyDataset(AbstractDataset):
 
         dev_size = int(self.size * self.dev_split)
         test_size = int(self.size * self.test_split)
-        train_size = self.size - dev_size - test_size
+        train_size = self.size - test_size
         if any(size <= 0 for size in (train_size, dev_size, test_size)):
             raise ValueError(
                 f"All subsets must be > 0, got train_size '{train_size}', "
