@@ -67,6 +67,19 @@ class ToyDatasetWrapper(torch.utils.data.Dataset):
 
 
 class ToyDataset(AbstractDataset):
+
+    @cached_property
+    def df_test(self) -> pd.DataFrame:
+        train_size, dev_size, _ = self._dataset_sizes
+        return self._reset_index(self._mock_df.iloc[train_size + dev_size :])
+
+    @staticmethod
+    def _assert_splits(dev_split: int, test_split: float) -> None:
+        if dev_split + test_split >= 1.0:
+            raise ValueError(
+                f"Sum of dev_split '{dev_split}' and test_split "
+                f"'{test_split}' must be less than 1."
+            )
     def __init__(
         self,
         task: str,
@@ -145,28 +158,12 @@ class ToyDataset(AbstractDataset):
         )
         self._mock_df  # required due to super().__init__ with placeholders
 
-    @staticmethod
-    def _assert_splits(dev_split: int, test_split: float) -> None:
-        if dev_split + test_split >= 1.0:
-            raise ValueError(
-                f"Sum of dev_split '{dev_split}' and test_split "
-                f"'{test_split}' must be less than 1."
-            )
-
-    @cached_property
-    def _dataset_sizes(self) -> Tuple[int, int, int]:
-        if self.size <= 0:
-            raise ValueError(f"Size must be > 0, got '{self.size}'.")
-
-        dev_size = int(self.size * self.dev_split)
-        test_size = int(self.size * self.test_split)
-        train_size = self.size - dev_size - test_size
-        if any(size <= 0 for size in (train_size, dev_size, test_size)):
-            raise ValueError(
-                f"All subsets must be > 0, got train_size '{train_size}', "
-                f"dev_size '{dev_size}', test_size '{test_size}'."
-            )
-        return train_size, dev_size, test_size
+    def _reset_index(self, df: pd.DataFrame) -> pd.DataFrame:
+        return (
+            df.copy()
+            .reset_index(drop=True)
+            .reset_index(names=[self.index_column])
+        )
 
     @cached_property
     def _mock_df(self) -> pd.DataFrame:
@@ -221,30 +218,6 @@ class ToyDataset(AbstractDataset):
 
         return df
 
-    @cached_property
-    def df_train(self) -> pd.DataFrame:
-        train_size, *_ = self._dataset_sizes
-        return self._reset_index(self._mock_df.iloc[:train_size])
-
-    @cached_property
-    def df_dev(self) -> pd.DataFrame:
-        train_size, dev_size, _ = self._dataset_sizes
-        return self._reset_index(
-            self._mock_df.iloc[train_size : train_size + dev_size]
-        )
-
-    @cached_property
-    def df_test(self) -> pd.DataFrame:
-        train_size, dev_size, _ = self._dataset_sizes
-        return self._reset_index(self._mock_df.iloc[train_size + dev_size :])
-
-    def _reset_index(self, df: pd.DataFrame) -> pd.DataFrame:
-        return (
-            df.copy()
-            .reset_index(drop=True)
-            .reset_index(names=[self.index_column])
-        )
-
     def _init_dataset(
         self,
         df: pd.DataFrame,
@@ -285,3 +258,30 @@ class ToyDataset(AbstractDataset):
                 f"Invalid task '{self.task}', "
                 f"must be in {TrainingConstants().TASKS}."
             )
+
+    @cached_property
+    def _dataset_sizes(self) -> Tuple[int, int, int]:
+        if self.size <= 0:
+            raise ValueError(f"Size must be > 0, got '{self.size}'.")
+
+        dev_size = int(self.size * self.dev_split)
+        test_size = int(self.size * self.test_split)
+        train_size = self.size - dev_size - test_size
+        if any(size <= 0 for size in (train_size, dev_size, test_size)):
+            raise ValueError(
+                f"All subsets must be > 0, got train_size '{train_size}', "
+                f"dev_size '{dev_size}', test_size '{test_size}'."
+            )
+        return train_size, dev_size, test_size
+
+    @cached_property
+    def df_train(self) -> pd.DataFrame:
+        train_size, *_ = self._dataset_sizes
+        return self._reset_index(self._mock_df.iloc[:train_size])
+
+    @cached_property
+    def df_dev(self) -> pd.DataFrame:
+        train_size, dev_size, _ = self._dataset_sizes
+        return self._reset_index(
+            self._mock_df.iloc[train_size : train_size + dev_size]
+        )
