@@ -143,7 +143,7 @@ def _interpolate_bilinear(
         size_in_indexing_dimension = shape[dim]
 
         max_floor = torch.tensor(
-            size_in_indexing_dimension - 2,
+            size_in_indexing_dimension - 3,
             dtype=query_type,
             device=grid_device,
         )
@@ -152,7 +152,7 @@ def _interpolate_bilinear(
         floor = torch.min(maxx, max_floor)
         int_floor = floor.long()
         floors.append(int_floor)
-        ceil = int_floor + 1
+        ceil = int_floor + 2
         ceils.append(ceil)
 
         alpha = (queries - floor).clone().detach().type(grid_type)
