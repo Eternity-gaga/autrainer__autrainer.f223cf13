@@ -466,9 +466,6 @@ class PCEN(nn.Module):
         self.clamp = clamp
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # clamp if needed
-        if self.clamp is not None:
-            x = x.clamp(min=self.clamp)
 
         # prepare parameters
         if self.learn_logs:
