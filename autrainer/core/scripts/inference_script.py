@@ -300,9 +300,6 @@ class InferenceScript(AbstractScript):
             args.preprocess_cfg = None
             return
 
-        if not args.preprocess_cfg.endswith(".yaml"):
-            args.preprocess_cfg += ".yaml"
-
         if os.path.exists(args.preprocess_cfg):
             return
 
