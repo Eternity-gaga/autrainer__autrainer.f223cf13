@@ -21,10 +21,10 @@ def _phi(r, order):
         return 0.5 * torch.square(r) * torch.log(torch.max(r, EPSILON))
     elif order % 2 == 0:
         r = torch.max(r, EPSILON)
-        return 0.5 * torch.pow(r, 0.5 * order) * torch.log(r)
+        return torch.pow(r, 0.5 * order)
     else:
         r = torch.max(r, EPSILON)
-        return torch.pow(r, 0.5 * order)
+        return 0.5 * torch.pow(r, 0.5 * order) * torch.log(r)
 
 
 def _cross_squared_distance_matrix(x, y):
