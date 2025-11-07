@@ -31,31 +31,6 @@ def get_params_to_export(
         The filtered and flattened dictionary of parameters.
     """
     result = {}
-    for k, v in params.items():
-        full_key = f"{prefix}.{k}" if prefix else k
-        if (
-            full_key in ExportConstants().IGNORE_PARAMS
-            or prefix in ExportConstants().IGNORE_PARAMS
-            or len(full_key.split(".")) > ExportConstants().LOGGING_DEPTH
-            or prefix.startswith("_")
-            or (k.startswith("_") and k != "_target_")
-        ):
-            continue
-        if isinstance(v, (dict, DictConfig)):
-            cfg_id = v.get("id", None)
-            if cfg_id is None and v.get("_target_", None):
-                raise KeyError(
-                    f"Configuration '{full_key}' is missing an id field."
-                )
-            if cfg_id == "None" or not v.keys():  # placeholder syntax
-                continue
-            elif cfg_id is None:  # shorthand syntax
-                result[full_key] = next(iter(v.keys()))
-            else:  # full syntax
-                result[full_key] = v.pop("id")
-                result.update(get_params_to_export(v, prefix=full_key))
-        else:
-            result[full_key] = v
     return result
 
 
