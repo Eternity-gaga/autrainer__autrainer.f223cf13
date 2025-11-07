@@ -20,7 +20,6 @@ class AugmentationPipeline:
                 reproducibility if the augmentation does not have a seed.
                 Defaults to 0.
         """
-        self.generator_seed = generator_seed
 
         self.pipeline = []
         for aug in pipeline:
