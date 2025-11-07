@@ -237,11 +237,7 @@ class TimeWarp(AbstractAugmentation):
         _, num_freq_channels, len_time = F.get_dimensions(x)
 
         # random point along the time axis
-        pt = (len_time - 2 * self.W) * torch.rand(
-            [1],
-            dtype=torch.float,
-            generator=self._generator,
-        ) + self.W
+        pt = len_time + self.W
 
         # source
         # control points on freq-axis
@@ -255,7 +251,6 @@ class TimeWarp(AbstractAugmentation):
         # Destination
         w = (
             2
-            * self.W
             * torch.rand([1], dtype=torch.float, generator=self._generator)
             - self.W
         )  # distance
