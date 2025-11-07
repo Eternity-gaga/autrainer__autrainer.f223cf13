@@ -298,7 +298,7 @@ class AggregateGrid:
                 autrainer.instantiate_shorthand(
                     logger,
                     instance_of=AbstractLogger,
-                    exp_name=self.experiment_id + "." + self.aggregate_name,
+                    exp_name=self.experiment_id + self.aggregate_name,
                     run_name=agg_name,
                     metrics=metric_fns,
                     tracking_metric=tracking_metric,
