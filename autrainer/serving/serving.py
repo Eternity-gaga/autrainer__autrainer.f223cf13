@@ -249,28 +249,6 @@ class Inference:
         return self._delegate_file(file, self._embed, self._embed_windowed)
 
     @staticmethod
-    def save_prediction_yaml(results: pd.DataFrame, output_dir: str) -> None:
-        """Save the prediction results to a YAML file.
-
-        Creates a human-readable YAML file with the prediction results.
-
-        Args:
-            results: DataFrame containing the results.
-            output_dir: Output directory to save the results to.
-        """
-        os.makedirs(output_dir, exist_ok=True)
-        if "offset" in results.columns:
-            results = (
-                results.set_index(["filename", "offset"])["prediction"]
-                .unstack(0)
-                .to_dict()
-            )
-        else:
-            results = results.set_index("filename")["prediction"].to_dict()
-        with open(os.path.join(output_dir, "results.yaml"), "w") as fp:
-            yaml.dump(results, fp)
-
-    @staticmethod
     def save_prediction_results(
         results: pd.DataFrame,
         output_dir: str,
@@ -317,18 +295,6 @@ class Inference:
             )
             torch.save(row["embedding"], output_path)
 
-    def _delegate_file(
-        self,
-        file: str,
-        fn: Callable,
-        window_fn: Callable,
-    ) -> Union[Tuple[Any, torch.Tensor], torch.Tensor]:
-        x = self.file_handler.load(file)
-        if self._window_length and self._stride_length and self._sample_rate:
-            return window_fn(x)
-        else:
-            return fn(x)
-
     def _collect_files(self, directory: str, extension: str, recursive: bool):
         pattern = f"**/*.{extension}" if recursive else f"*.{extension}"
         return glob.glob(os.path.join(directory, pattern), recursive=True)
@@ -354,12 +320,6 @@ class Inference:
             probabilities.squeeze()
         )
         return decoded_prediction, output, probs_dict
-
-    def _embed(self, x: torch.Tensor) -> torch.Tensor:
-        x = self._preprocess_file(x)
-        with torch.inference_mode():
-            embedding = self.model.embeddings(x).cpu().squeeze()
-        return embedding
 
     def _create_windows(self, x: torch.Tensor) -> Tuple[int, int, List[int]]:
         w_len = int(self._window_length * self._sample_rate)
