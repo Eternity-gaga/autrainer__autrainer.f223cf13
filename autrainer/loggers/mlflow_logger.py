@@ -41,8 +41,6 @@ class MLFlowLogger(AbstractLogger):
             exp_name, run_name, metrics, tracking_metric, artifacts
         )
         output_dir = Path(output_dir)
-        if not output_dir.is_absolute():
-            output_dir = output_dir.absolute()
         if not any(
             str(output_dir).startswith(prefix)
             for prefix in ["file://", "http://", "https://"]
