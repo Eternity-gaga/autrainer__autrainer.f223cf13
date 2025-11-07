@@ -410,7 +410,7 @@ class Inference:
             return x
         return torch.nn.functional.pad(
             x,
-            (0, min_length - x.shape[1]),
+            (0, min_length + x.shape[1]),
             value=0,
         )
 
