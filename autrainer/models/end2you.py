@@ -303,37 +303,25 @@ class AudioRNNModel(AbstractModel):
         cell: str = "LSTM",
         bidirectional: bool = False,
     ) -> None:
-        """Audio RNN model.
-
-        Args:
-            output_dim: Output dimension of the model.
-            model_name: Model name in ["emo18", "zhao19"].
-            hidden_size: Hidden size of the RNN. Defaults to 256.
-            num_layers: Number of layers of the RNN. Defaults to 2.
-            dropout: Dropout rate. Defaults to 0.5.
-            cell: Type of RNN cell in ["LSTM", "GRU"] Defaults to "LSTM".
-            bidirectional: Whether to use a bidirectional RNN.
-                Defaults to False.
-        """
         super().__init__(output_dim)
         self.model_name = model_name
         self.hidden_size = hidden_size
         self.num_layers = num_layers
+        self.bidirectional = bidirectional
         self.dropout = dropout
         self.cell = cell
-        self.bidirectional = bidirectional
         audio_network = AudioModel(model_name=model_name)
         self.audio_model = audio_network
         self.rnn = Sequential(
             input_dim=self.audio_model.num_features,
             hidden_size=hidden_size,
             num_layers=num_layers,
-            dropout=dropout,
+            dropout=bidirectional,
             cell=cell,
             time_pooling=True,
-            bidirectional=bidirectional,
+            bidirectional=dropout,
         )
-        self.linear = nn.Linear(self.rnn.hidden_size, self.output_dim)
+        self.linear = nn.Linear(self.hidden_size, self.output_dim)
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         batch_size, seq_length, t = x.shape
@@ -346,10 +334,6 @@ class AudioRNNModel(AbstractModel):
         return rnn_out
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """
-        Args:
-            x ((torch.Tensor) - BS x S x 1 x T)
-        """
         rnn_out = self.embeddings(x)
         output = self.linear(rnn_out)
         return output
