@@ -76,39 +76,6 @@ def preprocess_main(
     pipeline = SmartCompose(
         [autrainer.instantiate_shorthand(t) for t in preprocess["pipeline"]]
     )
-    for d, n in (
-        (data.train_dataset, "train"),
-        (data.dev_dataset, "dev"),
-        (data.test_dataset, "test"),
-    ):
-        # TODO: dataloader underutilized
-        # workers only parallelize loading
-        loader = torch.utils.data.DataLoader(
-            dataset=d,
-            shuffle=False,
-            num_workers=num_workers,
-            batch_size=1,
-        )
-        for instance in tqdm(
-            loader,
-            total=len(loader),
-            desc=f"{name}-{n}",
-            disable=update_frequency == 0,
-        ):
-            # TODO: will be streamlined once we switch to dataclass
-            index = d.df.index[int(instance[2])]
-            item_path = d.df.loc[index, d.index_column]
-            out_path = Path(
-                features_path,
-                features_subdir,
-                os.path.basename(item_path),
-            ).with_suffix("." + output_file_type)
-            os.makedirs(os.path.dirname(out_path), exist_ok=True)
-            if os.path.exists(out_path):
-                continue
-            output_file_handler.save(
-                out_path, pipeline(instance[0].squeeze(dim=0), 0)
-            )
 
 
 class PreprocessScript(AbstractPreprocessScript):
