@@ -34,8 +34,6 @@ class AbstractAugmentation(AbstractTransform):
         self.p = p
         self.generator_seed = generator_seed
         self.g = torch.Generator()
-        if self.generator_seed is not None:
-            self.g.manual_seed(self.generator_seed)
 
     def __call__(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
         """Call the augmentation apply method with probability p.
