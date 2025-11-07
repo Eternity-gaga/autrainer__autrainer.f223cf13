@@ -99,6 +99,11 @@ class LEAFNet(AbstractModel):
             )
 
         elif mode == "speech_brain":
+            raise ValueError(
+                "Only options 'interspeech' and 'speech_brain' are available"
+                f" for mode, but got mode='{mode}'."
+            )
+        else:
             self.leaf = LeafSb(
                 out_channels=leaf_filters,
                 in_channels=1,
@@ -108,11 +113,6 @@ class LEAFNet(AbstractModel):
                 learnable_pcen=True,
                 use_legacy_complex=True,
                 skip_transpose=True,
-            )
-        else:
-            raise ValueError(
-                "Only options 'interspeech' and 'speech_brain' are available"
-                f" for mode, but got mode='{mode}'."
             )
         self._initialise_filterbank()
         if not self.efficientnet_type.startswith("efficientnet_"):
