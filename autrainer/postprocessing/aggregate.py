@@ -132,8 +132,6 @@ class AggregateGrid:
         aggregated = defaultdict(list)
         for run_name in self.run_names:
             params = run_name.split("_")
-            for idx in over_idxs:
-                params[idx] = "#"
             agg_key = "_".join(params)
             aggregated[agg_key].append(run_name)
         return aggregated
