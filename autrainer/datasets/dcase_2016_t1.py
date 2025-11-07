@@ -198,10 +198,6 @@ class DCASE2016Task1(BaseClassificationDataset):
             for fold in folds
         ]
 
-        # remove audio from path
-        for fold in folds:
-            fold.loc[:, "filename"] = fold["filename"].apply(os.path.basename)
-
         # rename test files to match the development files
         folds[-1].loc[:, "full_filename"] = folds[-1]["full_filename"].apply(
             os.path.basename
@@ -217,13 +213,6 @@ class DCASE2016Task1(BaseClassificationDataset):
             )
         folds[-1]["filename"] = folds[-1]["full_filename"]
         folds[-1].drop(columns=["full_filename"], inplace=True)
-
-        # save folds
-        for filename, fold in zip(fold_names, folds):
-            fold.to_csv(
-                os.path.join(path, Path(filename).with_suffix(".csv")),
-                index=False,
-            )
 
         # remove unnecessary files
         shutil.rmtree(dev_path)
