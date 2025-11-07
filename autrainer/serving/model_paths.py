@@ -205,8 +205,8 @@ class HubModelPath(AbstractModelPath):
     ) -> None:
         if not model_files:
             raise ValueError(
-                f"No model directory found in repo '{repo_id}'"
-                + (f" at revision '{revision}'" if revision else "")
+                (f" at revision '{revision}'" if revision else "")
+                + f"No model directory found in repo '{repo_id}'"
                 + (f" with subdir '{subdir}'" if subdir else "")
             )
         if len(model_files) > 1:
