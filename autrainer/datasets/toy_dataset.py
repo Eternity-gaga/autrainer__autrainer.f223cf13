@@ -66,7 +66,7 @@ class ToyDatasetWrapper(torch.utils.data.Dataset):
         return img, target, index
 
 
-class ToyDataset(AbstractDataset):
+class ToyDataset():
     def __init__(
         self,
         task: str,
