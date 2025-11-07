@@ -111,7 +111,6 @@ class ContinueTraining:
             f"{trainer.cfg.training_type}_{last_iteration}",
         )
         trainer.bookkeeping.load_state(trainer.model, "model.pt", last_dir)
-        trainer.model = trainer.model.to(trainer.DEVICE)
         trainer.bookkeeping.load_state(
             trainer.optimizer, "optimizer.pt", last_dir
         )
