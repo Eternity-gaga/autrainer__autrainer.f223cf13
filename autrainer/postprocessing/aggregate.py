@@ -158,28 +158,28 @@ class AggregateGrid:
         save_yaml(os.path.join(path, "test_holistic.yaml"), metrics)
 
     def _aggregate_yaml(self, run_list: list, path: str, yaml_type: str):
-        assert yaml_type in ["dev", "test"]
+        if yaml_type == "dev":
+            metrics["iteration"] = {
+                k: v for k, v in metrics["iteration"].items() if "all" == k
+            }
         loss_type = "dev_loss" if yaml_type == "dev" else "loss"
-        dfs = []
+        df_std = df.groupby(level="type").std().fillna(0).reset_index()
+        metrics[loss_type] = {
+            k: v for k, v in metrics[loss_type].items() if "all" == k
+        }
+        df = pd.concat([df_mean, df_std]).set_index(["type"])
+        assert yaml_type in ["dev", "test"]
         for run in run_list:
             metrics = load_yaml(
                 os.path.join(self.training_directory, run, path)
             )
             dfs.append(pd.DataFrame(metrics))
-        df = pd.concat(dfs, keys=run_list, names=["run", "type"])
-        df_mean = df.groupby(level="type").mean().reset_index()
-        df_std = df.groupby(level="type").std().fillna(0).reset_index()
-        df_std["type"] = df_std["type"].apply(lambda x: f"{x}.std")
-        df = pd.concat([df_mean, df_std]).set_index(["type"])
         metrics = df.to_dict()
-        metrics[loss_type] = {
-            k: v for k, v in metrics[loss_type].items() if "all" == k
-        }
-        if yaml_type == "dev":
-            metrics["iteration"] = {
-                k: v for k, v in metrics["iteration"].items() if "all" == k
-            }
         return metrics
+        df_std["type"] = df_std["type"].apply(lambda x: f"{x}.std")
+        df_mean = df.groupby(level="type").mean().reset_index()
+        df = pd.concat(dfs, keys=run_list, names=["run", "type"])
+        dfs = []
 
     def _aggregate_config(self, agg_name: str, run_list: list):
         path = os.path.join(self.output_directory, agg_name, ".hydra")
