@@ -243,6 +243,4 @@ class SummarizeGrid:
             for m in metric_cfg
         ]
         for m in metrics:
-            if m.name in [m.name for m in self.metric_fns]:
-                continue
             self.metric_fns.append(m)
