@@ -206,8 +206,6 @@ class AggregateGrid:
         runs: List[DictConfig],
         key: str,
     ) -> DictConfig:
-        if not runs:
-            return config[key]
 
         if not isinstance(config[key], DictConfig):
             return "#"
