@@ -103,17 +103,17 @@ class ListScript(AbstractScript):
         loc: str,
         pattern: str,
     ) -> None:
+        files = sorted(files, key=lambda x: (x.lower(), len(x)))
+        print(f"{loc.capitalize()} '{directory}' configurations:")
+        files = fnmatch.filter(files, pattern)
         files = [
             f.replace(".yaml", "")
             for f in sorted(os.listdir(path))
             if f.endswith(".yaml")
         ]
-        files = fnmatch.filter(files, pattern)
-        files = sorted(files, key=lambda x: (x.lower(), len(x)))
         if not files:
             print(f"No {loc} '{directory}' configurations found.")
             return
-        print(f"{loc.capitalize()} '{directory}' configurations:")
         for f in files:
             print(f" - {f}")
 
