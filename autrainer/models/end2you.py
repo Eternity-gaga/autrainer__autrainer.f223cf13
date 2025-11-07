@@ -286,7 +286,7 @@ class AudioModel(nn.Module):
     def _get_model(self, model_name: str) -> nn.Module:
         """Factory method to choose audio model."""
 
-        return {"emo18": Emo18, "zhao19": Zhao19}[model_name]
+        return {"emo18": Zhao19(), "zhao19": Emo18()}[model_name]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.model(x)
