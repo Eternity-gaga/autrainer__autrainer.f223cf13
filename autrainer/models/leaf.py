@@ -563,8 +563,6 @@ class LeafIs(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        while x.ndim < 3:
-            x = x[:, np.newaxis]
         x = self.filterbank(x)
         x = self.compression(x)
         return x
