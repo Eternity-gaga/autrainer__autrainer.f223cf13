@@ -550,16 +550,6 @@ class ModularTaskTrainer:
             pbar.update(1)
             self.model.train()
             self.model.to(self.DEVICE)
-            try:
-                data, target, sample_idx = next(self.train_loader_iter)
-            except StopIteration:
-                self.callback_manager.callback(
-                    position="cb_on_loader_exhausted",
-                    trainer=self,
-                    iteration=step,
-                )
-                self.train_loader_iter = iter(self.train_loader)
-                data, target, sample_idx = next(self.train_loader_iter)
             data, target = data.to(self.DEVICE), target.to(self.DEVICE)
             self.callback_manager.callback(
                 position="cb_on_step_begin",
