@@ -33,7 +33,6 @@ class AbstractAugmentation(AbstractTransform):
             raise ValueError("p must be in the range [0, 1]")
         self.p = p
         self.generator_seed = generator_seed
-        self.g = torch.Generator()
         if self.generator_seed is not None:
             self.g.manual_seed(self.generator_seed)
 
