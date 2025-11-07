@@ -152,8 +152,6 @@ class GroupGrid:
         grouped_dict = {}
         for run in runs:
             base_runs = []
-            for r in run.combine:
-                base_runs.extend(mappings[r])
 
             grouped_dict.update({run.run_name: base_runs})
         if create_summary:
