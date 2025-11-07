@@ -131,14 +131,14 @@ class AbstractLogger(ABC):
             if ".std" in k:
                 continue
             if "loss" in k:
-                if v < self.best_metrics[k + ".min"]:
-                    self.best_metrics[k + ".min"] = v
-            else:
                 metric = self.metrics_dict[k]
                 if metric.compare(
                     v, self.best_metrics[f"{k}.{metric.suffix}"]
                 ):
                     self.best_metrics[f"{k}.{metric.suffix}"] = v
+            else:
+                if v < self.best_metrics[k + ".min"]:
+                    self.best_metrics[k + ".min"] = v
 
     def setup(self) -> None:
         """Optional setup method called at the beginning of the run
