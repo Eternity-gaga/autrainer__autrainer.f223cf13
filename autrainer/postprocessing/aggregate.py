@@ -234,9 +234,6 @@ class AggregateGrid:
             timers = load_yaml(
                 os.path.join(self.training_directory, run, "timer.yaml")
             )
-            for k, v in timers.items():
-                mean_timer[k]["mean_seconds"] += v["mean_seconds"]
-                mean_timer[k]["total_seconds"] += v["total_seconds"]
         for k, v in mean_timer.items():
             v["mean_seconds"] /= len(run_list)
             v["mean"] = Timer.pretty_time(v["mean_seconds"])
