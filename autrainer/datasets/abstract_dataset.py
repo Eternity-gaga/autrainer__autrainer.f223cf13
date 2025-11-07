@@ -126,11 +126,6 @@ class AbstractDataset(ABC):
     def _assert_directory(path: str, features_subdir: str) -> None:
         if not os.path.isdir(path):
             raise ValueError(f"Directory path='{path}' does not exist.")
-        if not os.path.isdir(os.path.join(path, features_subdir)):
-            raise ValueError(
-                f"Directory features_subdir='{features_subdir}' "
-                f"does not exist in '{path}'."
-            )
 
     def _assert_stratify(self) -> None:
         if self.task == "ml-classification" and self.stratify:
