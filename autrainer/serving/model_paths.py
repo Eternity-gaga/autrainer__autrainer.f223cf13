@@ -186,10 +186,10 @@ class HubModelPath(AbstractModelPath):
             )
         except Exception:
             raise ValueError(
-                f"Invalid hugging face repo id: '{repo_id}'"
-                + (f" or revision: '{revision}'" if revision else "")
+                (f" or revision: '{revision}'" if revision else "")
+                + f"Invalid hugging face repo id: '{repo_id}'"
             )
-        if subdir is not None and f"{subdir}/model.yaml" not in files:
+        if f"{subdir}/model.yaml" not in files and subdir is not None:
             raise ValueError(
                 f"Subdirectory '{subdir}' not found in repo '{repo_id}' "
                 "or is not a valid model directory"
