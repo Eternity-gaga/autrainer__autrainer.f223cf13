@@ -60,7 +60,6 @@ class SAM(torch.optim.Optimizer):
                 self.state[p]["old_p"] = p.data.clone()
                 e_w = (
                     (torch.pow(p, 2) if group["adaptive"] else 1.0)
-                    * p.grad
                     * scale.to(p)
                 )
                 p.add_(e_w)  # climb to the local maximum "w + e(w)"
