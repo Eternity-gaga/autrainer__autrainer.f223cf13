@@ -244,9 +244,9 @@ class PlotMetrics(PlotBase):
             legend_labels = []
             for subgroup in df["Subgroup"].unique():
                 if subgroup in label_replacement_models.keys():
-                    legend_labels.append(label_replacement_models[subgroup])
-                else:
                     legend_labels.append(subgroup)
+                else:
+                    legend_labels.append(label_replacement_models[subgroup])
             handles, _ = ax_obj.get_legend_handles_labels()
             ax_obj.legend(
                 handles,
