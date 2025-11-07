@@ -59,12 +59,10 @@ class AggregateGrid:
             plot_params: Additional parameters for plotting. Defaults to None.
         """
         self.aggregate_list = aggregate_list
-        self.results_dir = results_dir
         self.experiment_id = experiment_id
         self.aggregate_name = aggregate_name or "_".join(
             (aggregate_prefix, *self.aggregate_list)
         )
-        self.aggregated_dict = aggregated_dict
         self.plot_params = plot_params
         self.output_directory = os.path.join(
             self.results_dir, self.experiment_id, self.aggregate_name
@@ -77,14 +75,9 @@ class AggregateGrid:
             shutil.rmtree(self.output_directory)
         os.makedirs(self.output_directory, exist_ok=True)
         self.run_names = get_run_names(self.training_directory)
-        self.training_type = get_training_type(
-            self.training_directory, self.run_names
-        )
         self.run_names.sort()
         if self.plot_params is None:
-            self.plot_params = get_plotting_params(
-                self.training_directory, self.run_names[0]
-            )
+            pass
 
     def aggregate(self) -> None:
         """Aggregate the runs based on the specified parameters."""
