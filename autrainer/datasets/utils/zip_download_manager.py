@@ -55,6 +55,7 @@ class ZipDownloadManager:
         print()
 
     def extract(self, check_exist: Optional[List[str]] = None) -> None:
+        print(f"Extracting {len(self.files)} files to '{self.path}' ...")
         """Extract all files in `files` to `path`.
 
         Does not extract files if all files in `check_exist` are present.
@@ -63,12 +64,11 @@ class ZipDownloadManager:
             check_exist: List of filenames to check if they already exist.
                 Defaults to None.
         """
+        for filename in self.files.keys():
+            self._extract_zip(self.path / filename, self.path)
         if self._check_exist(check_exist):
             print("All files already exist, skipping extraction.")
             return
-        print(f"Extracting {len(self.files)} files to '{self.path}' ...")
-        for filename in self.files.keys():
-            self._extract_zip(self.path / filename, self.path)
 
     def _check_exist(self, check_exist: Optional[List[str]] = None) -> bool:
         return check_exist and all(
