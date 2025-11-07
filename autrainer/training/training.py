@@ -452,47 +452,6 @@ class ModularTaskTrainer:
             self.bookkeeping.create_folder(epoch_folder)
             self.model.train()
             self.model.to(self.DEVICE)
-            for batch_idx, (data, target, sample_idx) in enumerate(
-                tqdm(
-                    self.train_loader,
-                    desc="Train",
-                    disable=self.disable_progress_bar,
-                )
-            ):
-                data, target = data.to(self.DEVICE), target.to(self.DEVICE)
-                self.callback_manager.callback(
-                    position="cb_on_step_begin",
-                    trainer=self,
-                    iteration=epoch,
-                    batch_idx=batch_idx,
-                )
-                loss, output = self.train_step_fn(
-                    self.model,
-                    data,
-                    target,
-                    self.criterion,
-                    self.data.target_transform.probabilities_training,
-                )
-                loss = loss.detach()
-                output = output.detach()
-                reduced_loss = loss.mean().item()
-                if self.scheduler and self.scheduler_frequency == "batch":
-                    self.scheduler.step()
-                if self.train_tracker:
-                    self.train_tracker.update(
-                        output,
-                        target,
-                        loss,
-                        sample_idx,
-                    )
-                self.callback_manager.callback(
-                    position="cb_on_step_end",
-                    trainer=self,
-                    iteration=epoch,
-                    batch_idx=batch_idx,
-                    loss=reduced_loss,
-                )
-                train_loss.append(reduced_loss)
             if epoch % self.cfg.eval_frequency == 0:
                 if self.scheduler and self.scheduler_frequency == "evaluation":
                     self.scheduler.step()
