@@ -44,15 +44,11 @@ class CutMixUp(AbstractAugmentation):
         def _collate_fn(
             batch: List[Tuple[torch.Tensor, int, int]],
         ) -> List[Tuple[torch.Tensor, torch.Tensor, torch.Tensor]]:
-            probability = torch.rand(1, generator=self.g).item()
             if probability < self.p:
                 p = torch.rand(1, generator=self.cut_mix_up_g).item()
                 if p < 0.5:
                     return self.cutmix(*default_collate(batch))
                 return self.mixup(*default_collate(batch))
-
-            # still one-hot encode the labels if no augmentation is applied
-            batched = default_collate(batch)
             batched[1] = torch.nn.functional.one_hot(
                 batched[1], data.output_dim
             ).float()
