@@ -133,7 +133,6 @@ class Inference:
             additionally included.
         """
         files = self._collect_files(directory, extension, recursive)
-        records = []
         for file in tqdm(
             files,
             disable=update_frequency == 0,
