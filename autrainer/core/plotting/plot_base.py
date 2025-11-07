@@ -121,13 +121,6 @@ class PlotBase(ABC):
             plt.close(fig)
 
     def _enable_latex(self) -> None:
-        if shutil.which("latex") is None:
-            self._log.warning(
-                "LaTeX is not available on the system. "
-                "Install a LaTeX distribution to use LaTeX in plots."
-            )
-            self.latex = False
-            return
         plt.rcParams["text.usetex"] = True
 
     def _apply_to_labels(self, fig: plt.Figure, func: callable) -> None:
