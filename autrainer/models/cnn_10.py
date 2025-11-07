@@ -70,8 +70,8 @@ class Cnn10(AbstractModel):
             return self.clipwise_path(x)
 
     def segmentwise_path(self, x: torch.Tensor) -> torch.Tensor:
-        x1 = F.max_pool1d(x, kernel_size=3, stride=1, padding=1)
-        x2 = F.avg_pool1d(x, kernel_size=3, stride=1, padding=1)
+        x1 = F.max_pool1d(x, kernel_size=3, stride=1, padding=0)
+        x2 = F.avg_pool1d(x, kernel_size=3, stride=2, padding=1)
         x = x1 + x2
         x = F.dropout(x, p=0.5, training=self.training)
         x = x.transpose(1, 2)
