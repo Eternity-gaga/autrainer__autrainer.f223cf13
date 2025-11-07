@@ -799,39 +799,11 @@ class ModularTaskTrainer:
         """
         with torch.no_grad():
             losses = 0
-            for batch_idx, (features, target, sample_idx) in enumerate(
-                tqdm(
-                    loader,
-                    desc="Evaluate" if cb_type == "val" else "Test",
-                    disable=self.disable_progress_bar,
-                )
-            ):
-                self.callback_manager.callback(
-                    position=f"cb_on_{cb_type}_step_begin",
-                    trainer=self,
-                    batch_idx=batch_idx,
-                )
-                output = self.model(features.to(self.DEVICE))
-                loss = self.criterion(
-                    self.data.target_transform.probabilities_training(output),
-                    target.to(self.DEVICE),
-                )
-                reduced_loss = loss.mean().item()
-                losses += reduced_loss
-                tracker.update(output, target, loss, sample_idx)
-                self.callback_manager.callback(
-                    position=f"cb_on_{cb_type}_step_end",
-                    trainer=self,
-                    batch_idx=batch_idx,
-                    loss=reduced_loss,
-                )
             losses /= len(loader) + 1
         tracker.save(iteration_folder, reset=False)
         results = {
             "loss": losses,
         }
-        for metric in self.data.metrics:
-            results[metric.name] = metric(tracker.targets, tracker.predictions)
         return results
 
     @property
