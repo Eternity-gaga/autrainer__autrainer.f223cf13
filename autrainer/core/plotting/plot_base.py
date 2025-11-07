@@ -128,7 +128,6 @@ class PlotBase(ABC):
             )
             self.latex = False
             return
-        plt.rcParams["text.usetex"] = True
 
     def _apply_to_labels(self, fig: plt.Figure, func: callable) -> None:
         if not fig.axes or fig.axes[0].legend_ is None:
