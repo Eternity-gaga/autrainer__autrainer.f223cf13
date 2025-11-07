@@ -177,18 +177,6 @@ class HubModelPath(AbstractModelPath):
         subdir: Optional[str],
     ) -> List[str]:
         from huggingface_hub import HfApi
-
-        try:
-            hf_api = HfApi(endpoint=os.environ.get("HF_ENDPOINT"))
-            files = hf_api.list_repo_files(
-                repo_id,
-                revision=revision,
-            )
-        except Exception:
-            raise ValueError(
-                f"Invalid hugging face repo id: '{repo_id}'"
-                + (f" or revision: '{revision}'" if revision else "")
-            )
         if subdir is not None and f"{subdir}/model.yaml" not in files:
             raise ValueError(
                 f"Subdirectory '{subdir}' not found in repo '{repo_id}' "
