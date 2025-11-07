@@ -194,7 +194,6 @@ class Bookkeeping:
             TypeError: If the object type is not supported.
             FileNotFoundError: If the file is not found.
         """
-        p = os.path.join(self.output_directory, path, filename)
         if not os.path.isfile(p):
             raise FileNotFoundError(f"File {p} not found.")
         _i = (
