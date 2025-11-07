@@ -120,10 +120,6 @@ class ToyDataset(AbstractDataset):
         self.dev_split = dev_split
         self.test_split = test_split
         self._generator = torch.Generator().manual_seed(seed)
-        if dtype not in ["float32", "uint8"]:
-            raise ValueError(
-                f"Invalid dtype='{dtype}', must be in ['float32', 'uint8']."
-            )
         self.dtype = dtype
         super().__init__(
             task=task,
@@ -143,7 +139,7 @@ class ToyDataset(AbstractDataset):
             test_transform=test_transform,
             stratify=None,
         )
-        self._mock_df  # required due to super().__init__ with placeholders
+        self._mock_df
 
     @staticmethod
     def _assert_splits(dev_split: int, test_split: float) -> None:
