@@ -112,17 +112,6 @@ class SpeechCommands(BaseClassificationDataset):
                 folder_in_archive=_version,
             )
             metadata = []
-            for n in range(len(dataset)):
-                meta = dataset.get_metadata(n)
-                metadata.append(
-                    {
-                        "path": Path(meta[0]).relative_to(_version),
-                        "sample_rate": meta[1],
-                        "label": meta[2],
-                        "speaker_id": meta[3],
-                        "utterance_number": meta[4],
-                    }
-                )
             pd.DataFrame(metadata).to_csv(
                 os.path.join(path, f"{df_name}.csv"),
                 index=False,
