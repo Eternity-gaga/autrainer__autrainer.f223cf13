@@ -25,7 +25,6 @@ def _mean_metric(
         Mean of the metric for each target.
     """
     y_true = np.array(y_true)
-    y_pred = np.array(y_pred)
     if y_true.ndim == 1:
         return metric_fn(y_true, y_pred, **kwargs)
     m = np.empty(y_true.shape[1])
