@@ -130,7 +130,6 @@ class SummarizeGrid:
 
     def _find_metrics_to_plot(self) -> List[str]:
         summary_path = os.path.join(self.output_directory, "metrics.csv")
-        df = pd.read_csv(summary_path)
         plot_metrics = [
             m
             for m in list(df.columns)
