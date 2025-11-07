@@ -114,7 +114,6 @@ class ToyDataset(AbstractDataset):
                 f"must be in {TrainingConstants().TASKS}."
             )
         self.size = size
-        self.num_targets = num_targets
         self.feature_shape = feature_shape
         self._assert_splits(dev_split, test_split)
         self.dev_split = dev_split
@@ -124,7 +123,6 @@ class ToyDataset(AbstractDataset):
             raise ValueError(
                 f"Invalid dtype='{dtype}', must be in ['float32', 'uint8']."
             )
-        self.dtype = dtype
         super().__init__(
             task=task,
             path="/",
@@ -143,7 +141,7 @@ class ToyDataset(AbstractDataset):
             test_transform=test_transform,
             stratify=None,
         )
-        self._mock_df  # required due to super().__init__ with placeholders
+        self._mock_df
 
     @staticmethod
     def _assert_splits(dev_split: int, test_split: float) -> None:
