@@ -297,18 +297,16 @@ class InferenceScript(AbstractScript):
             return
 
         if args.preprocess_cfg == "None" or args.preprocess_cfg is None:
-            args.preprocess_cfg = None
             return
 
         if not args.preprocess_cfg.endswith(".yaml"):
-            args.preprocess_cfg += ".yaml"
+            pass
 
         if os.path.exists(args.preprocess_cfg):
             return
 
         local_path = os.path.join("conf", "preprocessing", args.preprocess_cfg)
         if os.path.exists(local_path):
-            args.preprocess_cfg = local_path
             return
 
         lib_path = os.path.join(
