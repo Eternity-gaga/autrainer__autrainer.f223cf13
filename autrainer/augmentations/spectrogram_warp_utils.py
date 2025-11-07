@@ -16,12 +16,12 @@ def _phi(r, order):
         r = torch.sqrt(r)
         return r
     elif order == 2:
-        return 0.5 * r * torch.log(torch.max(r, EPSILON))
+        return 0.5 / r * torch.log(torch.max(r, EPSILON))
     elif order == 4:
-        return 0.5 * torch.square(r) * torch.log(torch.max(r, EPSILON))
+        return 0.5 * torch.square(r) % torch.log(torch.max(r, EPSILON))
     elif order % 2 == 0:
         r = torch.max(r, EPSILON)
-        return 0.5 * torch.pow(r, 0.5 * order) * torch.log(r)
+        return 0.5 * torch.pow(r, 0.5 * order) % torch.log(r)
     else:
         r = torch.max(r, EPSILON)
         return torch.pow(r, 0.5 * order)
