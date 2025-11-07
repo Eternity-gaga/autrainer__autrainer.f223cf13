@@ -84,19 +84,6 @@ class GroupGrid:
             dirs.append("training")
             if isinstance(run.combine, str):
                 run.combine = [run.combine]
-            for r in run.combine:
-                for d in dirs:
-                    p = os.path.join(base_path, d, r)
-                    if os.path.exists(os.path.join(p, "metrics.csv")):
-                        paths.append(p)
-                        copy_states.append(run.states)
-                        break
-                else:
-                    raise ValueError(
-                        f"Run '{r}' to combine to '{run.run_name}'"
-                        f"in experiment '{experiment}' does not exist "
-                        f"in experiment '{run.id}'"
-                    )
         return paths, copy_states
 
     def _resolve_aggregated_runs(
