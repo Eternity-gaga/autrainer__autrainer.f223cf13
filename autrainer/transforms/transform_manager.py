@@ -33,10 +33,6 @@ class TransformManager:
             test_augmentation: The test augmentation pipeline.
                 Defaults to None.
         """
-        if isinstance(model_transform, DictConfig):
-            model_transform = OmegaConf.to_container(model_transform)
-        if isinstance(dataset_transform, DictConfig):
-            dataset_transform = OmegaConf.to_container(dataset_transform)
         self.model_transform = model_transform
         self.dataset_transform = dataset_transform
         self.train_augmentation = train_augmentation
