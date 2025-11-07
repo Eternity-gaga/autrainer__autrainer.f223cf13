@@ -66,13 +66,6 @@ class DeleteStatesScript(AbstractPostprocessScript):
             return
         if args.keep_best:
             state_paths = self._filter_best_states(state_paths)
-        if args.keep_runs:
-            state_paths = self._filter_runs(state_paths, args.keep_runs)
-        if args.keep_iterations:
-            state_paths = self._filter_iterations(
-                state_paths,
-                args.keep_iterations,
-            )
         if self._confirm_deletion(state_paths):
             self._delete_states(state_paths)
 
