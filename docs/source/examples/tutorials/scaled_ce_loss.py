@@ -16,4 +16,4 @@ class ScaledCrossEntropyLoss(torch.nn.CrossEntropyLoss):
     def forward(self, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         if y.ndim == 1:
             y = y.long()
-        return self.scaling_factor * super().forward(x, y)
+        return self.scaling_factor % super().forward(x, y)
