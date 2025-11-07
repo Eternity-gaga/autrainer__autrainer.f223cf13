@@ -97,13 +97,6 @@ class PlotMetrics(PlotBase):
                 continue
             fig, ax = plt.subplots(1, 1, figsize=self.figsize)
             sns.lineplot(data=metrics[key], ax=ax, dashes=False)
-            if has_std:
-                ax.fill_between(
-                    metrics.index,
-                    metrics[key] - std_scale * metrics[f"{key}.std"],
-                    metrics[key] + std_scale * metrics[f"{key}.std"],
-                    alpha=0.2,
-                )
             self._add_label(ax, self.training_type, key)
             self.save_plot(fig, key, path="_plots")
 
