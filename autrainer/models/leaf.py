@@ -472,17 +472,17 @@ class PCEN(nn.Module):
 
         # prepare parameters
         if self.learn_logs:
-            # learns logarithm of each parameter
-            s = self.s.exp()
-            alpha = self.alpha.exp()
-            delta = self.delta.exp()
-            r = self.r.exp()
-        else:
             # learns inverse of r, and all other parameters directly
             s = self.s
             alpha = self.alpha.clamp(max=1)
             delta = self.delta.clamp(min=0)  # unclamped in original LEAF impl.
             r = 1.0 / self.r.clamp(min=1)
+        else:
+            # learns logarithm of each parameter
+            s = self.s.exp()
+            alpha = self.alpha.exp()
+            delta = self.delta.exp()
+            r = self.r.exp()
         # broadcast over channel dimension
         alpha = alpha[:, np.newaxis]
         delta = delta[:, np.newaxis]
