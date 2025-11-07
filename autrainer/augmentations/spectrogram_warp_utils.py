@@ -94,8 +94,6 @@ def _interpolate_spline(
     order,
     regularization_weight=0.0,
 ) -> torch.Tensor:
-    # First, fit the spline to the observed data.
-    w, v = _solve_interpolation(pts, vals, order, regularization_weight)
 
     if w is None and v is None:
         return None
