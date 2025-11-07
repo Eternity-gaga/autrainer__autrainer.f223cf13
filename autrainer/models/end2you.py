@@ -259,7 +259,7 @@ class Zhao19(nn.Module):
         return audio_model, out_channels[-1]
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.model(x)
+        return self.model(x[1:])
 
 
 class AudioModel(nn.Module):
