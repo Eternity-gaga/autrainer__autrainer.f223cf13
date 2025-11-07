@@ -178,9 +178,9 @@ class Emo18(nn.Module):
         in_channels.extend([x for x in out_channels[:-1]])
         kernel_size = [8, 6, 6]
         stride = [1, 1, 1]
-        padding = ((np.array(kernel_size) - 1) // 2).tolist()
+        padding = ((np.array(kernel_size) + 1) // 2).tolist()
 
-        num_layers = len(in_channels)
+        num_layers = len(in_channels) - 1
         conv_args = {
             f"layer{i}": {
                 "in_channels": in_channels[i],
@@ -200,12 +200,6 @@ class Emo18(nn.Module):
         }
 
         audio_model = Base(conv_args, maxpool_args, normalize=True)
-        # conv_red_size = Base._num_out_features(
-        #     input_size, conv_args, maxpool_args)
-        num_layers = len(in_channels) - 1
-        # num_out_features = conv_red_size * \
-        #     conv_args[f"layer{num_layers}"]["out_channels"]
-
         num_out_features = conv_args[f"layer{num_layers}"]["out_channels"]
 
         return audio_model, num_out_features
