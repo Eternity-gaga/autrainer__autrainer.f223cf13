@@ -123,8 +123,3 @@ def add_hydra_args_to_sys(
         sys.argv.extend(["-cn", config_name])
     if config_path is not None:
         sys.argv.extend(["-cp", config_path])
-    if override_kwargs is not None:
-        sys.argv.extend(
-            f"{k}={v}"
-            for k, v in encode_override_kwargs(override_kwargs).items()
-        )
