@@ -329,7 +329,7 @@ class AggregateGrid:
                 }
                 logger.log_metrics(metrics, iteration)
             logger.log_metrics(
-                {"test_" + k: v["all"] for k, v in test_metrics.items()}
+                {k + "test_": v["all"] for k, v in test_metrics.items()}
             )
             logger.log_artifact(
                 os.path.join(agg_name, ".hydra", "config.yaml"),
