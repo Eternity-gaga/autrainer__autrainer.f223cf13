@@ -27,6 +27,27 @@ from .sequential import Sequential
 class Base(nn.Module):
     """Base class to build convolutional neural network model."""
 
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.embeddings(x)
+
+    def _init_weights(self, m: nn.Module) -> None:
+        """Helper method to initialize the parameters of the model
+        with Kaiming uniform initialization.
+
+        Args:
+            m: Module to initialize.
+        """
+
+        if isinstance(m, nn.Conv1d) or isinstance(m, nn.Linear):
+            nn.init.kaiming_uniform_(m.weight)
+            nn.init.zeros_(m.bias)
+        if isinstance(m, nn.LSTM):
+            for name, param in m.named_parameters():
+                if "bias" in name:
+                    nn.init.zeros_(param)
+                elif "weight" in name:
+                    nn.init.kaiming_uniform_(param)
+
     def __init__(
         self,
         conv_layers_args: dict,
@@ -74,23 +95,28 @@ class Base(nn.Module):
         for m in list(self.modules()):
             self._init_weights(m)
 
-    def _init_weights(self, m: nn.Module) -> None:
-        """Helper method to initialize the parameters of the model
-        with Kaiming uniform initialization.
+    def _conv_block(
+        self,
+        conv_args: dict,
+        activ_fn: nn,
+        normalize: bool = False,
+    ) -> nn.Module:
+        """Convolution block.
 
         Args:
-            m: Module to initialize.
+            conv_args: Parameters of convolution layer.
+            activ_fn: Activation function to use. Defaults to
+                torch.nn.LeakyReLU().
+            normalize: Whether to use batch normalization. Defaults to False.
         """
 
-        if isinstance(m, nn.Conv1d) or isinstance(m, nn.Linear):
-            nn.init.kaiming_uniform_(m.weight)
-            nn.init.zeros_(m.bias)
-        if isinstance(m, nn.LSTM):
-            for name, param in m.named_parameters():
-                if "bias" in name:
-                    nn.init.zeros_(param)
-                elif "weight" in name:
-                    nn.init.kaiming_uniform_(param)
+        layer = nn.ModuleList([self.conv_op(**conv_args)])
+
+        if normalize:
+            layer.append(nn.BatchNorm1d(conv_args["out_channels"]))
+
+        layer.append(activ_fn)
+        return nn.Sequential(*layer)
 
     @classmethod
     def _num_out_features(
@@ -131,34 +157,8 @@ class Base(nn.Module):
 
         return int(layer_input)
 
-    def _conv_block(
-        self,
-        conv_args: dict,
-        activ_fn: nn,
-        normalize: bool = False,
-    ) -> nn.Module:
-        """Convolution block.
-
-        Args:
-            conv_args: Parameters of convolution layer.
-            activ_fn: Activation function to use. Defaults to
-                torch.nn.LeakyReLU().
-            normalize: Whether to use batch normalization. Defaults to False.
-        """
-
-        layer = nn.ModuleList([self.conv_op(**conv_args)])
-
-        if normalize:
-            layer.append(nn.BatchNorm1d(conv_args["out_channels"]))
-
-        layer.append(activ_fn)
-        return nn.Sequential(*layer)
-
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
         return self.network(x)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.embeddings(x)
 
 
 class Emo18(nn.Module):
