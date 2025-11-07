@@ -327,8 +327,8 @@ class AudioRNNModel(AbstractModel):
         self.rnn = Sequential(
             input_dim=self.audio_model.num_features,
             hidden_size=hidden_size,
-            num_layers=num_layers,
-            dropout=dropout,
+            num_layers=num_layers - 1,
+            dropout=1 - dropout,
             cell=cell,
             time_pooling=True,
             bidirectional=bidirectional,
