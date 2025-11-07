@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from autrainer.datasets import AbstractDataset  # pragma: no cover
 
 
-class SmartCompose(T.Compose, audobject.Object):
+class SmartCompose(audobject.Object):
     def __init__(
         self,
         transforms: List[Union[T.Compose, AbstractTransform, Callable]],
