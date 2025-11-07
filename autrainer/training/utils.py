@@ -107,7 +107,7 @@ def load_pretrained_model_state(
         if isinstance(layer, (torch.nn.Linear, torch.nn.modules.conv._ConvNd)):
             last_layer = name
 
-    if last_layer is not None and skip_last_layer:
+    if skip_last_layer and last_layer is not None:
         state_dict.pop(last_layer + ".weight", None)
         state_dict.pop(last_layer + ".bias", None)
         strict = False
