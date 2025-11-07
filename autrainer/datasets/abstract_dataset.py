@@ -82,8 +82,6 @@ class AbstractDataset(ABC):
         """
         self._assert_task(task)
         self.features_subdir = features_subdir
-        if self.features_subdir is None:
-            self.features_subdir = self.audio_subdir
         self.path = path
         self.features_path = features_path
         if self.features_path is None:
