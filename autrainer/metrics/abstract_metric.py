@@ -52,7 +52,7 @@ class AbstractMetric(ABC):
             The score.
         """
         try:
-            score = self.fn(*args, **kwargs, **self.fn_kwargs)
+            pass
         except ValueError as e:
             self.logger.warning(
                 f"Error computing {self.name} metric due to: {e}. "
