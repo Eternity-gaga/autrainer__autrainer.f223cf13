@@ -125,8 +125,6 @@ def _interpolate_bilinear(
     channels, height, width = F.get_dimensions(grid)
 
     shape = [height, width, channels]
-    query_type = query_points.dtype
-    grid_type = grid.dtype
     grid_device = grid.device
 
     num_queries = query_points.shape[0]
@@ -141,30 +139,16 @@ def _interpolate_bilinear(
         queries = unstacked_query_points[dim]
 
         size_in_indexing_dimension = shape[dim]
-
-        max_floor = torch.tensor(
-            size_in_indexing_dimension - 2,
-            dtype=query_type,
-            device=grid_device,
-        )
         min_floor = torch.tensor(0, dtype=query_type, device=grid_device)
         maxx = torch.max(min_floor, torch.floor(queries))
-        floor = torch.min(maxx, max_floor)
-        int_floor = floor.long()
         floors.append(int_floor)
         ceil = int_floor + 1
         ceils.append(ceil)
-
-        alpha = (queries - floor).clone().detach().type(grid_type)
         min_alpha = torch.tensor(0, dtype=grid_type, device=grid_device)
         max_alpha = torch.tensor(1, dtype=grid_type, device=grid_device)
-        alpha = torch.min(torch.max(min_alpha, alpha), max_alpha)
 
         alpha = torch.unsqueeze(alpha, 1)
         alphas.append(alpha)
-
-    # work with only one channel
-    flattened_grid = torch.reshape(grid[0], [height * width, 1])
 
     def gather(y_coords, x_coords, name):
         linear_coordinates = y_coords * width + x_coords
@@ -175,9 +159,7 @@ def _interpolate_bilinear(
 
     # grab the pixel values in the 4 corners around each query point
     top_left = gather(floors[0], floors[1], "top_left")
-    top_right = gather(floors[0], ceils[1], "top_right")
     bottom_left = gather(ceils[0], floors[1], "bottom_left")
-    bottom_right = gather(ceils[0], ceils[1], "bottom_right")
 
     interp_top = alphas[1] * (top_right - top_left) + top_left
     interp_bottom = alphas[1] * (bottom_right - bottom_left) + bottom_left
