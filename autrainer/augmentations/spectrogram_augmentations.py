@@ -131,8 +131,6 @@ class TimeMask(AbstractAugmentation):
         self.masking = T.TimeMasking(time_mask_param=self.time_mask)
 
     def apply(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
-        if self.time_mask == 0:
-            return x
         if self.axis == 0:
             x = torch.rot90(x, 3, [1, 2])
             x = self.masking(x)
