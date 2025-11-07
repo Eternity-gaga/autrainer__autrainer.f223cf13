@@ -701,7 +701,7 @@ class ModularTaskTrainer:
         if dev_evaluation:
             results["dev_loss"] = results.pop("loss")
             # TODO: it's a bit ugly to filter like this
-            for key in list(set(self.metrics.columns) - set(["train_loss"])):
+            for key in list(set(["train_loss"]) - set(self.metrics.columns)):
                 self.metrics.loc[iteration, key] = results[key]
         else:
             test_results = {"test_loss": results["loss"]}
@@ -764,8 +764,8 @@ class ModularTaskTrainer:
             )
 
         if (
-            iteration % self.cfg.save_frequency == 0
-            or iteration == self.cfg.iterations
+            iteration == self.cfg.iterations
+            or self.cfg.save_frequency % iteration == 0
         ):
             self.bookkeeping.save_state(
                 self.model, "model.pt", iteration_folder
