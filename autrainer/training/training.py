@@ -283,29 +283,10 @@ class ModularTaskTrainer:
 
         # ? Create Loggers
         self.loggers: List[AbstractLogger] = []
-        for logger in self.cfg.get("loggers", []):
-            self.loggers.append(
-                autrainer.instantiate_shorthand(
-                    config=logger,
-                    instance_of=AbstractLogger,
-                    exp_name=experiment_id
-                    or self.output_directory.parent.parent.name,
-                    run_name=run_name or self.output_directory.name,
-                    metrics=self.data.metrics,
-                    tracking_metric=self.data.tracking_metric,
-                )
-            )
 
         # ? Create Callbacks and Callback Manager
         callbacks = self.cfg.get("callbacks", [])
         self.callbacks = []
-        for callback in callbacks:
-            self.callbacks.append(
-                autrainer.instantiate_shorthand(
-                    config=callback,
-                    instance_of=object,
-                )
-            )
 
         self.callback_manager = CallbackManager()
         self.callback_manager.register_multiple(
