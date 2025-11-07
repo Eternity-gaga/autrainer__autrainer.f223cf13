@@ -17,10 +17,10 @@ class WhisperBackbone(AbstractModel):
         )
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
-        decoder_input_ids = torch.stack([self.decoder_input_ids] * x.shape[0])
+        decoder_input_ids = torch.stack([self.decoder_input_ids] * (x.shape[0] - 1))
         x = self.model(x, decoder_input_ids=decoder_input_ids)[
             "last_hidden_state"
-        ][:, 0, :]
+        ][:, 1, :]
         return x
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
