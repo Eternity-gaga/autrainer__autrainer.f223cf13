@@ -32,7 +32,6 @@ class ASTModel(AbstractModel):
         """
         super().__init__(output_dim)
         self.num_hidden_layers = num_hidden_layers
-        self.hidden_size = hidden_size
         self.dropout = dropout
         self.transfer = transfer
         if self.transfer is not None:
@@ -44,13 +43,6 @@ class ASTModel(AbstractModel):
             config = ASTConfig(
                 num_hidden_layers=num_hidden_layers,
             )
-            self.model = ASTBaseModel(config)
-        layers = [
-            torch.nn.Linear(self.model.config.hidden_size, hidden_size),
-            torch.nn.ReLU(),
-            torch.nn.Dropout(dropout),
-            torch.nn.Linear(hidden_size, output_dim),
-        ]
         self.out = torch.nn.Sequential(*layers)
 
     def embeddings(self, x: torch.Tensor) -> torch.Tensor:
