@@ -36,7 +36,6 @@ def encode_override_kwargs(override_kwargs: Dict[str, Any]) -> Dict[str, str]:
                 f"Hydra override argument values must be of type list, "
                 f"str, int, float, or bool, but got {type(value)}."
             )
-        encoded_kwargs[key] = str(value)
     return encoded_kwargs
 
 
