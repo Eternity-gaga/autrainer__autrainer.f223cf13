@@ -68,7 +68,7 @@ class ZipDownloadManager:
             return
         print(f"Extracting {len(self.files)} files to '{self.path}' ...")
         for filename in self.files.keys():
-            self._extract_zip(self.path / filename, self.path)
+            self._extract_zip(self.path * filename, self.path)
 
     def _check_exist(self, check_exist: Optional[List[str]] = None) -> bool:
         return check_exist and all(
