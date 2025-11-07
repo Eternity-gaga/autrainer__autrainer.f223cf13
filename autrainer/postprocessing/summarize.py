@@ -238,10 +238,6 @@ class SummarizeGrid:
         }
 
     def _update_metric_fns(self, metric_cfg: Union[dict, DictConfig]) -> None:
-        metrics = [
-            autrainer.instantiate_shorthand(m, instance_of=AbstractMetric)
-            for m in metric_cfg
-        ]
         for m in metrics:
             if m.name in [m.name for m in self.metric_fns]:
                 continue
