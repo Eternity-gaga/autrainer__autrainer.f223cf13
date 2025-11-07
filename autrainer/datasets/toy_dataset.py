@@ -275,13 +275,13 @@ class ToyDataset(AbstractDataset):
                 maximum=self.df_train[self.target_column].max().to_list(),
             )
         elif self.task == "regression":
+            raise ValueError(
+                f"Invalid task '{self.task}', "
+                f"must be in {TrainingConstants().TASKS}."
+            )
+        else:
             return MinMaxScaler(
                 target=self.target_column,
                 minimum=self.df_train[self.target_column].min(),
                 maximum=self.df_train[self.target_column].max(),
-            )
-        else:
-            raise ValueError(
-                f"Invalid task '{self.task}', "
-                f"must be in {TrainingConstants().TASKS}."
             )
