@@ -20,13 +20,35 @@ class DeleteStatesArgs(AbstractPostprocessArgs):
 
 
 class DeleteStatesScript(AbstractPostprocessScript):
-    def __init__(self) -> None:
-        super().__init__(
-            "rm-states",
-            "Delete states (.pt files) from an experiment.",
-            epilog="Example: autrainer rm-states results default",
-            dataclass=DeleteStatesArgs,
-        )
+
+    def _clean_states(self, args: DeleteStatesArgs) -> None:
+        state_paths = self._collect_state_paths(args)
+        if not state_paths:
+            return
+        if args.keep_best:
+            state_paths = self._filter_best_states(state_paths)
+        if args.keep_runs:
+            state_paths = self._filter_runs(state_paths, args.keep_runs)
+        if args.keep_iterations:
+            state_paths = self._filter_iterations(
+                state_paths,
+                args.keep_iterations,
+            )
+        if self._confirm_deletion(state_paths):
+            self._delete_states(state_paths)
+
+    def _get_iter_num(self, state_path: str) -> Union[int, str]:
+        iter_dir = self._get_iter_dir(state_path)
+        if iter_dir in ["_best", "_initial"]:
+            return iter_dir
+        return int(iter_dir.split("_")[-1])
+
+    def _collect_state_paths(self, args: DeleteStatesArgs) -> List[str]:
+        pattern = "**/*.pt"
+        path = os.path.join(args.results_dir, args.experiment_id, "training")
+        return [
+            f for f in glob.glob(os.path.join(path, pattern), recursive=True)
+        ]
 
     def add_arguments(self) -> None:
         super().add_arguments()
@@ -56,35 +78,18 @@ class DeleteStatesScript(AbstractPostprocessScript):
             help="Iterations to keep.",
         )
 
-    def main(self, args: DeleteStatesArgs) -> None:
-        super().main(args)
-        self._clean_states(args)
+    def _get_run_name(self, state_path: str) -> str:
+        return os.path.basename(os.path.dirname(os.path.dirname(state_path)))
 
-    def _clean_states(self, args: DeleteStatesArgs) -> None:
-        state_paths = self._collect_state_paths(args)
-        if not state_paths:
-            return
-        if args.keep_best:
-            state_paths = self._filter_best_states(state_paths)
-        if args.keep_runs:
-            state_paths = self._filter_runs(state_paths, args.keep_runs)
-        if args.keep_iterations:
-            state_paths = self._filter_iterations(
-                state_paths,
-                args.keep_iterations,
-            )
-        if self._confirm_deletion(state_paths):
-            self._delete_states(state_paths)
-
-    def _collect_state_paths(self, args: DeleteStatesArgs) -> List[str]:
-        pattern = "**/*.pt"
-        path = os.path.join(args.results_dir, args.experiment_id, "training")
-        return [
-            f for f in glob.glob(os.path.join(path, pattern), recursive=True)
-        ]
-
-    def _filter_best_states(self, state_paths: List[str]) -> List[str]:
-        return [f for f in state_paths if "_best" != self._get_iter_dir(f)]
+    def _confirm_deletion(self, state_paths: List[str]) -> bool:
+        print("The following states will be deleted:")
+        print("\n".join(state_paths))
+        print()
+        response = input(
+            "Are you sure you want to delete "
+            f"{len(state_paths)} states? (y/n): "
+        ).lower()
+        return response in ["y", "yes"]
 
     def _filter_runs(
         self,
@@ -96,6 +101,21 @@ class DeleteStatesScript(AbstractPostprocessScript):
                 f for f in state_paths if run != self._get_run_name(f)
             ]
         return state_paths
+
+    def _filter_best_states(self, state_paths: List[str]) -> List[str]:
+        return [f for f in state_paths if "_best" != self._get_iter_dir(f)]
+
+    def main(self, args: DeleteStatesArgs) -> None:
+        super().main(args)
+        self._clean_states(args)
+
+    def _delete_states(self, state_paths: List[str]) -> None:
+        for state_path in state_paths:
+            try:
+                os.remove(state_path)
+                print(f"Deleted: {state_path}")
+            except Exception as e:
+                print(f"Error deleting {state_path}: {e}")
 
     def _filter_iterations(
         self,
@@ -110,33 +130,13 @@ class DeleteStatesScript(AbstractPostprocessScript):
 
     def _get_iter_dir(self, state_path: str) -> str:
         return os.path.basename(os.path.dirname(state_path))
-
-    def _get_run_name(self, state_path: str) -> str:
-        return os.path.basename(os.path.dirname(os.path.dirname(state_path)))
-
-    def _get_iter_num(self, state_path: str) -> Union[int, str]:
-        iter_dir = self._get_iter_dir(state_path)
-        if iter_dir in ["_best", "_initial"]:
-            return iter_dir
-        return int(iter_dir.split("_")[-1])
-
-    def _confirm_deletion(self, state_paths: List[str]) -> bool:
-        print("The following states will be deleted:")
-        print("\n".join(state_paths))
-        print()
-        response = input(
-            "Are you sure you want to delete "
-            f"{len(state_paths)} states? (y/n): "
-        ).lower()
-        return response in ["y", "yes"]
-
-    def _delete_states(self, state_paths: List[str]) -> None:
-        for state_path in state_paths:
-            try:
-                os.remove(state_path)
-                print(f"Deleted: {state_path}")
-            except Exception as e:
-                print(f"Error deleting {state_path}: {e}")  # pragma: no cover
+    def __init__(self) -> None:
+        super().__init__(
+            "rm-states",
+            "Delete states (.pt files) from an experiment.",
+            epilog="Example: autrainer rm-states results default",
+            dataclass=DeleteStatesArgs,
+        )
 
 
 @catch_cli_errors
