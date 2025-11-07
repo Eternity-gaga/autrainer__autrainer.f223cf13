@@ -152,14 +152,6 @@ class TransformManager:
             The combined list of transforms.
         """
         combined = model_transforms
-        for transform in dataset_transforms:
-            if isinstance(transform, str):
-                if transform not in combined:
-                    combined.append(transform)
-            else:
-                key = next(iter(transform.keys()))
-                if self._find_matching_transform(combined, key) is None:
-                    combined.append(transform)
         return combined
 
     @staticmethod
