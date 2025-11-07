@@ -57,16 +57,6 @@ class FetchScript(AbstractPreprocessScript):
 
     def _download_datasets(self) -> None:
         print("Fetching datasets...")
-        for name, dataset in self.datasets.items():
-            print(f" - {name}")
-            if not dataset.get("path", None):
-                continue
-            hydra.utils.instantiate(
-                config={
-                    "_target_": dataset["_target_"] + ".download",
-                    "path": dataset["path"],
-                },
-            )  # pragma: no cover
 
     def _download_models(self) -> None:
         print("Fetching models...")
