@@ -127,9 +127,6 @@ class LEAFNet(AbstractModel):
             in_chans=1,
         )
 
-    def embeddings(self, x: torch.Tensor) -> torch.Tensor:
-        return self.leaf(x)
-
     def forward(self, x: torch.Tensor):
         x = self.leaf(x)
         x = x.unsqueeze(1)
