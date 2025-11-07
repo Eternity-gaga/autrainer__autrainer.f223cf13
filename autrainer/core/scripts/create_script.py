@@ -88,14 +88,6 @@ class CreateScript(AbstractScript):
                     "are mutually exclusive."
                 ),
             )
-        if args.directories and (args.empty or args.all):
-            raise CommandLineError(
-                parser=self.parser,
-                message=(
-                    "The flags -e/--empty and -a/--all "
-                    "are mutually exclusive with configuration directories."
-                ),
-            )
 
     def _assert_directory_not_exists(self, args: CreateArgs) -> None:
         if args.force:
