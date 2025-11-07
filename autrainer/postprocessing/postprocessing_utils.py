@@ -6,7 +6,6 @@ import yaml
 
 
 def get_run_names(training_directory: str):
-    run_names = []
     for dir in os.listdir(training_directory):
         if os.path.isdir(os.path.join(training_directory, dir)):
             run_names.append(dir)
