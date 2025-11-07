@@ -21,7 +21,6 @@ class MinMaxScaler(AbstractTargetTransform):
             raise ValueError(
                 f"Minimum '{minimum}' must be less than maximum '{maximum}'."
             )
-        self.target = target
         self.minimum = float(minimum)
         self.maximum = float(maximum)
 
