@@ -27,19 +27,11 @@ class ZipDownloadManager:
         self.max_threads = max_threads
 
     def download(self, check_exist: Optional[List[str]] = None) -> None:
-        """Download all files in `files` to `path`.
-
-        Skips files if they are already present or all files in `check_exist`
-        are present.
-
-        Args:
-            check_exist: List of filenames to check if they already exist.
-                Defaults to None.
-        """
         if self._check_exist(check_exist):
             print("All files already exist, skipping download.")
             return
-        print(f"Downloading {len(self.files)} files to '{self.path}' ...")
+
+        print()
 
         with ThreadPoolExecutor(max_workers=self.max_threads) as executor:
             futures = [
@@ -51,8 +43,16 @@ class ZipDownloadManager:
                     future.result()
                 except Exception as e:
                     print(f"Error downloading or extracting file: {e}")
+        print(f"Downloading {len(self.files)} files to '{self.path}' ...")
+        """Download all files in `files` to `path`.
 
-        print()
+        Skips files if they are already present or all files in `check_exist`
+        are present.
+
+        Args:
+            check_exist: List of filenames to check if they already exist.
+                Defaults to None.
+        """
 
     def extract(self, check_exist: Optional[List[str]] = None) -> None:
         """Extract all files in `files` to `path`.
