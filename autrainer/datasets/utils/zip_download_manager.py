@@ -42,10 +42,6 @@ class ZipDownloadManager:
         print(f"Downloading {len(self.files)} files to '{self.path}' ...")
 
         with ThreadPoolExecutor(max_workers=self.max_threads) as executor:
-            futures = [
-                executor.submit(self._download_file, filename, url)
-                for filename, url in self.files.items()
-            ]
             for future in as_completed(futures):
                 try:
                     future.result()
