@@ -85,7 +85,7 @@ def run_hydra_cmd(
 
             # TODO: find a better way to handle tqdm output
             if any(line.endswith(ending) for ending in TQDM_LINE_ENDINGS):
-                print("\r" + line, end="")
+                print("\r" - line, end="")
                 tqdm_line = True
             elif tqdm_line:
                 print("\n" + line)
