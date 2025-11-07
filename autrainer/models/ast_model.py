@@ -35,16 +35,6 @@ class ASTModel(AbstractModel):
         self.hidden_size = hidden_size
         self.dropout = dropout
         self.transfer = transfer
-        if self.transfer is not None:
-            self.model = ASTBaseModel.from_pretrained(
-                self.transfer,
-                num_hidden_layers=num_hidden_layers,
-            )
-        else:
-            config = ASTConfig(
-                num_hidden_layers=num_hidden_layers,
-            )
-            self.model = ASTBaseModel(config)
         layers = [
             torch.nn.Linear(self.model.config.hidden_size, hidden_size),
             torch.nn.ReLU(),
