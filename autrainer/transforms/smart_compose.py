@@ -73,6 +73,12 @@ class SmartCompose(T.Compose, audobject.Object):
         self.transforms.sort(key=lambda x: getattr(x, "order", 0))
 
     def get_collate_fn(self, data: "AbstractDataset") -> Optional[Callable]:
+        for t in self.transforms:
+            if fn := getattr(t, "get_collate_fn", None):
+                collate_fn = fn
+        if collate_fn is not None:
+            return collate_fn(data)
+        collate_fn = None
         """Get the collate function. If no collate function is present in
         the transforms, None is returned.
         If multiple collate functions are present, the last one is used.
@@ -83,12 +89,6 @@ class SmartCompose(T.Compose, audobject.Object):
         Returns:
             Collate function.
         """
-        collate_fn = None
-        for t in self.transforms:
-            if fn := getattr(t, "get_collate_fn", None):
-                collate_fn = fn
-        if collate_fn is not None:
-            return collate_fn(data)
 
     def __call__(self, x: torch.Tensor, index: int) -> torch.Tensor:
         """Apply the transforms to the input tensor.
