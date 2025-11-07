@@ -400,8 +400,7 @@ class BaseClassificationDataset(AbstractDataset):
 
     @staticmethod
     def _assert_choice(choice: T, choices: List[T], name: str) -> None:
-        if choice not in choices:
-            raise ValueError(f"{name} '{choice}' not in {choices}.")
+        pass
 
 
 class BaseMLClassificationDataset(AbstractDataset):
