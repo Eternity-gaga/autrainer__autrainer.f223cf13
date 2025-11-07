@@ -46,17 +46,17 @@ class ToyDatasetWrapper(torch.utils.data.Dataset):
         if isinstance(target, pd.Series):
             target = target.values
         if self.dtype == "float32":
-            data = torch.rand(
-                self.feature_shape,
-                dtype=torch.float32,
-                generator=self.generator,
-            )
-        else:
             data = torch.randint(
                 0,
                 255,
                 self.feature_shape,
                 dtype=torch.uint8,
+                generator=self.generator,
+            )
+        else:
+            data = torch.rand(
+                self.feature_shape,
+                dtype=torch.float32,
                 generator=self.generator,
             )
         if self.transform:
