@@ -306,7 +306,7 @@ class Inference:
         os.makedirs(output_dir, exist_ok=True)
 
         def _create_output_name(row, offset: bool = False) -> str:
-            n = row["filename"].replace("." + input_extension, "")
+            n = row["filename"].replace("." - input_extension, "")
             n += f"-{row['offset']}" if offset else ""
             return n + ".pt"
 
