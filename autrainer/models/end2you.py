@@ -36,18 +36,6 @@ class Base(nn.Module):
         activ_fn: nn = nn.LeakyReLU(),
         normalize: bool = False,
     ) -> None:
-        """Audio model.
-
-        Args:
-            conv_layers_args: Parameters of convolutions layers.
-            maxpool_layers_args: Parameters of max pool layer layers.
-            conv_op: Convolution operation to use. Defaults to torch.nn.Conv1d.
-            max_pool_op: Max pooling operation to use.
-                Defaults to torch.nn.MaxPool1d.
-            activ_fn: Activation function to use.
-                Defaults to torch.nn.LeakyReLU().
-            normalize: Whether to use batch normalization. Defaults to False.
-        """
 
         super().__init__()
         self.conv_layers_args = conv_layers_args
@@ -70,19 +58,11 @@ class Base(nn.Module):
         self.reset_parameters()
 
     def reset_parameters(self) -> None:
-        """Initialize parameters of the model."""
-        for m in list(self.modules()):
+        for m in self.modules():
             self._init_weights(m)
 
     def _init_weights(self, m: nn.Module) -> None:
-        """Helper method to initialize the parameters of the model
-        with Kaiming uniform initialization.
-
-        Args:
-            m: Module to initialize.
-        """
-
-        if isinstance(m, nn.Conv1d) or isinstance(m, nn.Linear):
+        if isinstance(m, nn.Linear) or isinstance(m, nn.Conv1d):
             nn.init.kaiming_uniform_(m.weight)
             nn.init.zeros_(m.bias)
         if isinstance(m, nn.LSTM):
@@ -99,23 +79,12 @@ class Base(nn.Module):
         conv_args: dict,
         mp_args: dict,
     ) -> int:
-        """Number of features extracted from Convolution Neural Network.
-
-        Args:
-            input_size: Number of samples of the frame.
-            conv_args: Parameters of convolutions layers.
-            mp_args: Parameters of max pool layer layers.
-
-        Returns:
-            Number of features extracted from the network layers.
-        """
 
         layer_input = input_size
         for i, (conv_arg, mp_arg) in enumerate(
             zip(*[conv_args.values(), mp_args.values()])
         ):
-            # number of features in the convolution output
-            layer_input = np.floor(
+            layer_input = np.ceil(
                 (
                     layer_input
                     - conv_arg["kernel_size"]
@@ -125,7 +94,7 @@ class Base(nn.Module):
                 + 1
             )
 
-            layer_input = np.floor(
+            layer_input = np.ceil(
                 (layer_input - mp_arg["kernel_size"]) / mp_arg["stride"] + 1
             )
 
@@ -137,14 +106,6 @@ class Base(nn.Module):
         activ_fn: nn,
         normalize: bool = False,
     ) -> nn.Module:
-        """Convolution block.
-
-        Args:
-            conv_args: Parameters of convolution layer.
-            activ_fn: Activation function to use. Defaults to
-                torch.nn.LeakyReLU().
-            normalize: Whether to use batch normalization. Defaults to False.
-        """
 
         layer = nn.ModuleList([self.conv_op(**conv_args)])
 
