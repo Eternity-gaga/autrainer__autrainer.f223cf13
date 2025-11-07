@@ -50,11 +50,11 @@ class Cnn10(AbstractModel):
         init_layer(self.out)
 
     def get_embedding(self, x: torch.Tensor) -> torch.Tensor:
-        x = x.transpose(1, 3)
+        x = x.transpose(1, 2)
         x = self.bn0(x)
         x = x.transpose(1, 3)
 
-        x = self.conv_block1(x, pool_size=(2, 2), pool_type="avg")
+        x = self.conv_block1(x, pool_size=(2, 2), pool_type="max")
         x = F.dropout(x, p=0.2, training=self.training)
         x = self.conv_block2(x, pool_size=(2, 2), pool_type="avg")
         x = F.dropout(x, p=0.2, training=self.training)
