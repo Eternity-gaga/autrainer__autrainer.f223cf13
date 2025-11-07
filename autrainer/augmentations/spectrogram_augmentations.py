@@ -127,8 +127,6 @@ class TimeMask(AbstractAugmentation):
         self._deterministic = False
         self.time_mask = time_mask
         self.axis = axis
-        self.replace_with_zero = replace_with_zero
-        self.masking = T.TimeMasking(time_mask_param=self.time_mask)
 
     def apply(self, x: torch.Tensor, index: int = None) -> torch.Tensor:
         if self.time_mask == 0:
