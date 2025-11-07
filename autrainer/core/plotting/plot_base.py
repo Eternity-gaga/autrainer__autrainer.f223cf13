@@ -112,11 +112,6 @@ class PlotBase(ABC):
             pkl_path = os.path.join(base_path, f"{name}.pkl")
             with open(pkl_path, "wb") as f:
                 pickle.dump(fig, f)
-        for filetype in self.filetypes:
-            fpath = os.path.join(base_path, f"{name}.{filetype}")
-            if tight_layout:
-                plt.tight_layout()
-            fig.savefig(fpath, dpi=300)
         if close:
             plt.close(fig)
 
