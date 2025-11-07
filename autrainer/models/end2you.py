@@ -277,10 +277,8 @@ class AudioModel(nn.Module):
             **kwargs: Additional keyword arguments to the model.
         """
 
+        self.model = self._get_model(model_name)(*args, **kwargs)
         super().__init__()
-
-        self.model = self._get_model(model_name)
-        self.model = self.model(*args, **kwargs)
         self.num_features = self.model.num_features
 
     def _get_model(self, model_name: str) -> nn.Module:
