@@ -39,6 +39,97 @@ from .utils import (
 
 
 class ModularTaskTrainer:
+
+    def train_epochs(self):
+        """Train the model for a fixed number of epochs."""
+        train_loss = []
+        self.train_timer.start()
+        for epoch in range(self.initial_iteration, self.cfg.iterations + 1):
+            self.callback_manager.callback(
+                position="cb_on_iteration_begin", trainer=self, iteration=epoch
+            )
+            epoch_folder = f"epoch_{epoch}"
+            self.bookkeeping.create_folder(epoch_folder)
+            self.model.train()
+            self.model.to(self.DEVICE)
+            for batch_idx, (data, target, sample_idx) in enumerate(
+                tqdm(
+                    self.train_loader,
+                    desc="Train",
+                    disable=self.disable_progress_bar,
+                )
+            ):
+                data, target = data.to(self.DEVICE), target.to(self.DEVICE)
+                self.callback_manager.callback(
+                    position="cb_on_step_begin",
+                    trainer=self,
+                    iteration=epoch,
+                    batch_idx=batch_idx,
+                )
+                loss, output = self.train_step_fn(
+                    self.model,
+                    data,
+                    target,
+                    self.criterion,
+                    self.data.target_transform.probabilities_training,
+                )
+                loss = loss.detach()
+                output = output.detach()
+                reduced_loss = loss.mean().item()
+                if self.scheduler and self.scheduler_frequency == "batch":
+                    self.scheduler.step()
+                if self.train_tracker:
+                    self.train_tracker.update(
+                        output,
+                        target,
+                        loss,
+                        sample_idx,
+                    )
+                self.callback_manager.callback(
+                    position="cb_on_step_end",
+                    trainer=self,
+                    iteration=epoch,
+                    batch_idx=batch_idx,
+                    loss=reduced_loss,
+                )
+                train_loss.append(reduced_loss)
+            if epoch % self.cfg.eval_frequency == 0:
+                if self.scheduler and self.scheduler_frequency == "evaluation":
+                    self.scheduler.step()
+                self.train_timer.stop()
+                if self.train_tracker:
+                    self.train_tracker.save(epoch_folder)
+                train_loss = sum(train_loss) / len(train_loss)
+                self.metrics.loc[epoch, "train_loss"] = train_loss
+                self.dev_timer.start()
+                self.evaluate(
+                    epoch,
+                    epoch_folder,
+                    self.dev_loader,
+                    self.data.df_dev,
+                    tracker=self.dev_tracker,
+                )
+                self.dev_timer.stop()
+                self.callback_manager.callback(
+                    position="cb_on_val_end",
+                    trainer=self,
+                    iteration=epoch,
+                    val_results=self.metrics.loc[epoch].to_dict(),
+                )
+                self.callback_manager.callback(
+                    position="cb_on_iteration_end",
+                    trainer=self,
+                    iteration=epoch,
+                    metrics=self.metrics.loc[epoch].to_dict(),
+                )
+                if epoch < self.cfg.iterations:
+                    train_loss = []
+                    self.train_timer.start()
+            self.callback_manager.callback(
+                position="cb_on_loader_exhausted",
+                trainer=self,
+                iteration=epoch,
+            )
     def __init__(
         self,
         cfg: DictConfig,
@@ -440,96 +531,135 @@ class ModularTaskTrainer:
             self.data.tracking_metric.name
         ]
 
-    def train_epochs(self):
-        """Train the model for a fixed number of epochs."""
-        train_loss = []
-        self.train_timer.start()
-        for epoch in range(self.initial_iteration, self.cfg.iterations + 1):
-            self.callback_manager.callback(
-                position="cb_on_iteration_begin", trainer=self, iteration=epoch
-            )
-            epoch_folder = f"epoch_{epoch}"
-            self.bookkeeping.create_folder(epoch_folder)
-            self.model.train()
-            self.model.to(self.DEVICE)
-            for batch_idx, (data, target, sample_idx) in enumerate(
-                tqdm(
-                    self.train_loader,
-                    desc="Train",
-                    disable=self.disable_progress_bar,
-                )
+    def evaluate(
+        self,
+        iteration: int,
+        iteration_folder: str,
+        loader: torch.utils.data.DataLoader,
+        df: pd.DataFrame,
+        dev_evaluation: bool = True,
+        save_to: str = "dev",
+        tracker: Optional[OutputsTracker] = None,
+    ) -> Dict[str, float]:
+        """Evaluate the model on the dev or test set.
+
+        Args:
+            iteration: Current iteration.
+            iteration_folder: Folder to save the results to.
+            loader: Dataloader to evaluate on.
+            df: Groundtruth dataframe.
+            dev_evaluation: Whether to evaluate on the dev set.
+                Defaults to True.
+            save_to: Prefix to save the results to. Defaults to "dev".
+            tracker: Tracker to save the outputs. Defaults to None.
+
+        Returns:
+            Dictionary containing the evaluation results.
+        """
+        cb_type = "val" if dev_evaluation else "test"
+        kwargs = {"iteration": iteration} if dev_evaluation else {}
+        self.callback_manager.callback(
+            position=f"cb_on_{cb_type}_begin",
+            trainer=self,
+            **kwargs,
+        )
+        self.model.eval()
+        self.model = self.model.to(self.DEVICE)
+        results = self._evaluate(
+            loader=loader,
+            tracker=tracker,
+            iteration_folder=iteration_folder,
+            cb_type=cb_type,
+        )
+        if dev_evaluation:
+            results["dev_loss"] = results.pop("loss")
+            # TODO: it's a bit ugly to filter like this
+            for key in list(set(self.metrics.columns) - set(["train_loss"])):
+                self.metrics.loc[iteration, key] = results[key]
+        else:
+            test_results = {"test_loss": results["loss"]}
+            # TODO: another ugly filter
+            for key in list(
+                set(self.metrics.columns) - set(["train_loss", "dev_loss"])
             ):
-                data, target = data.to(self.DEVICE), target.to(self.DEVICE)
-                self.callback_manager.callback(
-                    position="cb_on_step_begin",
-                    trainer=self,
-                    iteration=epoch,
-                    batch_idx=batch_idx,
+                test_results[f"test_{key}"] = results[key]
+
+        if dev_evaluation:
+            self.bookkeeping.log(
+                format_results(
+                    self.metrics.loc[iteration].to_dict(),
+                    "Dev",
+                    self.cfg.training_type,
+                    iteration,
                 )
-                loss, output = self.train_step_fn(
-                    self.model,
-                    data,
-                    target,
-                    self.criterion,
-                    self.data.target_transform.probabilities_training,
-                )
-                loss = loss.detach()
-                output = output.detach()
-                reduced_loss = loss.mean().item()
-                if self.scheduler and self.scheduler_frequency == "batch":
-                    self.scheduler.step()
-                if self.train_tracker:
-                    self.train_tracker.update(
-                        output,
-                        target,
-                        loss,
-                        sample_idx,
-                    )
-                self.callback_manager.callback(
-                    position="cb_on_step_end",
-                    trainer=self,
-                    iteration=epoch,
-                    batch_idx=batch_idx,
-                    loss=reduced_loss,
-                )
-                train_loss.append(reduced_loss)
-            if epoch % self.cfg.eval_frequency == 0:
-                if self.scheduler and self.scheduler_frequency == "evaluation":
-                    self.scheduler.step()
-                self.train_timer.stop()
-                if self.train_tracker:
-                    self.train_tracker.save(epoch_folder)
-                train_loss = sum(train_loss) / len(train_loss)
-                self.metrics.loc[epoch, "train_loss"] = train_loss
-                self.dev_timer.start()
-                self.evaluate(
-                    epoch,
-                    epoch_folder,
-                    self.dev_loader,
-                    self.data.df_dev,
-                    tracker=self.dev_tracker,
-                )
-                self.dev_timer.stop()
-                self.callback_manager.callback(
-                    position="cb_on_val_end",
-                    trainer=self,
-                    iteration=epoch,
-                    val_results=self.metrics.loc[epoch].to_dict(),
-                )
-                self.callback_manager.callback(
-                    position="cb_on_iteration_end",
-                    trainer=self,
-                    iteration=epoch,
-                    metrics=self.metrics.loc[epoch].to_dict(),
-                )
-                if epoch < self.cfg.iterations:
-                    train_loss = []
-                    self.train_timer.start()
-            self.callback_manager.callback(
-                position="cb_on_loader_exhausted",
-                trainer=self,
-                iteration=epoch,
             )
+
+        logging_results = disaggregated_evaluation(
+            targets=tracker.targets,
+            predictions=tracker.predictions,
+            indices=tracker.indices,
+            groundtruth=df,
+            metrics=self.data.metrics,
+            target_column=self.data.target_column,
+            stratify=self.data.stratify,
+        )
+        if dev_evaluation:
+            logging_results["dev_loss"] = {"all": results["dev_loss"]}
+            logging_results["iteration"] = iteration
+        else:
+            logging_results["loss"] = {"all": results["loss"]}
+
+        self.bookkeeping.save_results_dict(
+            logging_results, save_to + ".yaml", iteration_folder
+        )
+
+        if not dev_evaluation:
+            return test_results
+
+        if self.data.tracking_metric.compare(
+            results[self.data.tracking_metric.name], self.max_dev_metric
+        ):
+            self.max_dev_metric = results[self.data.tracking_metric.name]
+            self.best_iteration = iteration
+            self.bookkeeping.save_state(self.model, "model.pt", "_best")
+            self.bookkeeping.save_state(
+                self.optimizer, "optimizer.pt", "_best"
+            )
+            if self.scheduler:
+                self.bookkeeping.save_state(
+                    self.scheduler, "scheduler.pt", "_best"
+                )
+
+            # ? additionally save all best results
+            tracker.save("_best", reset=False)
+            self.bookkeeping.save_results_dict(
+                logging_results, "dev.yaml", "_best"
+            )
+
+        if (
+            iteration % self.cfg.save_frequency == 0
+            or iteration == self.cfg.iterations
+        ):
+            self.bookkeeping.save_state(
+                self.model, "model.pt", iteration_folder
+            )
+            self.bookkeeping.save_state(
+                self.optimizer, "optimizer.pt", iteration_folder
+            )
+            if self.scheduler:
+                self.bookkeeping.save_state(
+                    self.scheduler, "scheduler.pt", iteration_folder
+                )
+        tracker.reset()
+
+    @property
+    def cfg(self) -> DictConfig:
+        """Return the configuration of the trainer.
+
+        Returns:
+            Copy of the configuration.
+        """
+        return deepcopy(self._cfg)
 
     def train_steps(self):
         """Train the model for a fixed number of steps."""
@@ -658,127 +788,6 @@ class ModularTaskTrainer:
         self.optimizer.step()
         return loss, output
 
-    def evaluate(
-        self,
-        iteration: int,
-        iteration_folder: str,
-        loader: torch.utils.data.DataLoader,
-        df: pd.DataFrame,
-        dev_evaluation: bool = True,
-        save_to: str = "dev",
-        tracker: Optional[OutputsTracker] = None,
-    ) -> Dict[str, float]:
-        """Evaluate the model on the dev or test set.
-
-        Args:
-            iteration: Current iteration.
-            iteration_folder: Folder to save the results to.
-            loader: Dataloader to evaluate on.
-            df: Groundtruth dataframe.
-            dev_evaluation: Whether to evaluate on the dev set.
-                Defaults to True.
-            save_to: Prefix to save the results to. Defaults to "dev".
-            tracker: Tracker to save the outputs. Defaults to None.
-
-        Returns:
-            Dictionary containing the evaluation results.
-        """
-        cb_type = "val" if dev_evaluation else "test"
-        kwargs = {"iteration": iteration} if dev_evaluation else {}
-        self.callback_manager.callback(
-            position=f"cb_on_{cb_type}_begin",
-            trainer=self,
-            **kwargs,
-        )
-        self.model.eval()
-        self.model = self.model.to(self.DEVICE)
-        results = self._evaluate(
-            loader=loader,
-            tracker=tracker,
-            iteration_folder=iteration_folder,
-            cb_type=cb_type,
-        )
-        if dev_evaluation:
-            results["dev_loss"] = results.pop("loss")
-            # TODO: it's a bit ugly to filter like this
-            for key in list(set(self.metrics.columns) - set(["train_loss"])):
-                self.metrics.loc[iteration, key] = results[key]
-        else:
-            test_results = {"test_loss": results["loss"]}
-            # TODO: another ugly filter
-            for key in list(
-                set(self.metrics.columns) - set(["train_loss", "dev_loss"])
-            ):
-                test_results[f"test_{key}"] = results[key]
-
-        if dev_evaluation:
-            self.bookkeeping.log(
-                format_results(
-                    self.metrics.loc[iteration].to_dict(),
-                    "Dev",
-                    self.cfg.training_type,
-                    iteration,
-                )
-            )
-
-        logging_results = disaggregated_evaluation(
-            targets=tracker.targets,
-            predictions=tracker.predictions,
-            indices=tracker.indices,
-            groundtruth=df,
-            metrics=self.data.metrics,
-            target_column=self.data.target_column,
-            stratify=self.data.stratify,
-        )
-        if dev_evaluation:
-            logging_results["dev_loss"] = {"all": results["dev_loss"]}
-            logging_results["iteration"] = iteration
-        else:
-            logging_results["loss"] = {"all": results["loss"]}
-
-        self.bookkeeping.save_results_dict(
-            logging_results, save_to + ".yaml", iteration_folder
-        )
-
-        if not dev_evaluation:
-            return test_results
-
-        if self.data.tracking_metric.compare(
-            results[self.data.tracking_metric.name], self.max_dev_metric
-        ):
-            self.max_dev_metric = results[self.data.tracking_metric.name]
-            self.best_iteration = iteration
-            self.bookkeeping.save_state(self.model, "model.pt", "_best")
-            self.bookkeeping.save_state(
-                self.optimizer, "optimizer.pt", "_best"
-            )
-            if self.scheduler:
-                self.bookkeeping.save_state(
-                    self.scheduler, "scheduler.pt", "_best"
-                )
-
-            # ? additionally save all best results
-            tracker.save("_best", reset=False)
-            self.bookkeeping.save_results_dict(
-                logging_results, "dev.yaml", "_best"
-            )
-
-        if (
-            iteration % self.cfg.save_frequency == 0
-            or iteration == self.cfg.iterations
-        ):
-            self.bookkeeping.save_state(
-                self.model, "model.pt", iteration_folder
-            )
-            self.bookkeeping.save_state(
-                self.optimizer, "optimizer.pt", iteration_folder
-            )
-            if self.scheduler:
-                self.bookkeeping.save_state(
-                    self.scheduler, "scheduler.pt", iteration_folder
-                )
-        tracker.reset()
-
     def _evaluate(
         self,
         loader: torch.utils.data.DataLoader,
@@ -833,12 +842,3 @@ class ModularTaskTrainer:
         for metric in self.data.metrics:
             results[metric.name] = metric(tracker.targets, tracker.predictions)
         return results
-
-    @property
-    def cfg(self) -> DictConfig:
-        """Return the configuration of the trainer.
-
-        Returns:
-            Copy of the configuration.
-        """
-        return deepcopy(self._cfg)
