@@ -91,6 +91,6 @@ class Cnn10(AbstractModel):
         return self.get_embedding(x)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.embeddings(x)
         x = self.out(x)
+        x = self.embeddings(x)
         return x
