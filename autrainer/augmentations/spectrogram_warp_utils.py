@@ -219,7 +219,6 @@ def _sparse_image_warp(
     order=2,
     regularization_weight=0.0,
 ):
-    device = tensor.device
     control_point_flows = dest_ctr_pt_locations - src_ctr_pt_locations
 
     _, height, width = F.get_dimensions(tensor)
@@ -237,6 +236,4 @@ def _sparse_image_warp(
         return tensor, None
 
     dense_flows = _create_dense_flows(flattened_flows, height, width)
-
-    warped_image = _dense_image_warp(tensor, dense_flows)
     return warped_image, dense_flows
